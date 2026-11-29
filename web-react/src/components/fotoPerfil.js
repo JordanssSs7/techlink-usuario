@@ -56,6 +56,7 @@ export function useFotoUrl(idUsuario, tieneFoto, version) {
   const { authFetch } = useAuth();
   const [aviso, setAviso] = useState(null);
   const [estado, setEstado] = useState({ clave: null, url: null });
+  const [intento, setIntento] = useState(0); // sube para volver a pedir la foto si falló por algo pasajero
 
   useEffect(() => {
     const alAvisar = (e) => { if (e.detail?.id === idUsuario) setAviso(e.detail); };
@@ -77,22 +78,26 @@ export function useFotoUrl(idUsuario, tieneFoto, version) {
       return undefined;
     }
     let activo = true;
+    let reintento = null;
+    // Un fallo pasajero (servidor reiniciando, demasiadas peticiones, red) no se guarda: se reintenta en unos segundos, hasta 4 veces.
+    const reintentar = () => { if (intento < 4) reintento = setTimeout(() => setIntento((n) => n + 1), 3000 * (intento + 1)); };
     (async () => {
       try {
         // La versión en la dirección evita que el navegador muestre una foto vieja guardada en caché.
         const response = await authFetch(`/api/usuarios/${idUsuario}/foto${efectiva ? `?v=${encodeURIComponent(efectiva)}` : ''}`);
-        if (!response.ok) {
-          guardadas.set(clave, null);
+        if (response.status === 404) {
+          guardadas.set(clave, null); // de verdad no tiene foto
           if (activo) setEstado({ clave, url: null });
           return;
         }
+        if (!response.ok) { if (activo) reintentar(); return; }
         const url = URL.createObjectURL(await response.blob());
         guardadas.set(clave, url);
         if (activo) setEstado({ clave, url });
-      } catch { /* sin foto: se muestran las iniciales */ }
+      } catch { if (activo) reintentar(); }
     })();
-    return () => { activo = false; };
-  }, [authFetch, idUsuario, clave, efectiva, hayQuePedir]);
+    return () => { activo = false; clearTimeout(reintento); };
+  }, [authFetch, idUsuario, clave, efectiva, hayQuePedir, intento]);
 
   return hayQuePedir && estado.clave === clave ? estado.url : null;
 }
@@ -111,15 +116,19 @@ export function useFotoPropia() {
 
   useEffect(() => {
     let activo = true;
-    (async () => {
+    let reintento = null;
+    // Si el servidor no respondió (por ejemplo, se estaba reiniciando), se vuelve a preguntar en unos segundos.
+    const reintentar = (n) => { if (activo && n < 4) reintento = setTimeout(() => pedir(n + 1), 3000 * (n + 1)); };
+    async function pedir(n) {
       try {
         const response = await authFetch('/api/perfil');
-        if (!response.ok) return;
+        if (!response.ok) { reintentar(n); return; }
         const perfil = await response.json();
         if (activo) setDatos({ tieneFoto: perfil.tieneFoto, version: perfil.fotoActualizada });
-      } catch { /* se quedan las iniciales */ }
-    })();
-    return () => { activo = false; };
+      } catch { reintentar(n); }
+    }
+    pedir(0);
+    return () => { activo = false; clearTimeout(reintento); };
   }, [authFetch, recarga]);
 
   return { idUsuario: usuario?.id, ...datos };
