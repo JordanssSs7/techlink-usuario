@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// HU-04: agente de IA que recomienda mentores. Requiere el token JWT (rol ESTUDIANTE o MENTOR, ver SecurityConfig).
+// HU-04: agente de IA que recomienda mentores. Requiere el token JWT (rol ESTUDIANTE, ver SecurityConfig).
 @RestController
 @RequestMapping("/api/agente")
 public class AgenteController {
