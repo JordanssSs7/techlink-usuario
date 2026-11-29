@@ -98,3 +98,151 @@
 .ms-tarjeta.pendiente { border-left: 4px solid #f0b429; }
 
 .ms-video { width: 100%; max-height: 70vh; background: #000; border-radius: 10px; }
+
+/* ======================================================================================================================
+   Rediseño: blanco, negro y azul marino. Las tarjetas reaccionan al mouse, entran una tras otra, y al hacer clic el color baja
+   a plomo (suave, no un cambio fuerte). Se aplica igual al estudiante y al mentor.
+   ====================================================================================================================== */
+.ms { --ms-marino: #000033; --ms-marino-2: #15154f; --ms-plomo: #6b6f7b; --ms-linea: #dcdfe9; --ms-suave: #eef0f6; --ms-curva: cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes ms-entra { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Filtros */
+.ms-filtros { gap: 0.55rem; margin-bottom: 1.4rem; }
+.ms-filtro { padding: 0.6rem 1.2rem; border-color: var(--ms-linea); box-shadow: 0 1px 2px rgba(0, 0, 51, 0.04); transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s; }
+.ms-filtro:hover { transform: translateY(-2px); background: var(--ms-suave); border-color: var(--ms-marino); box-shadow: 0 10px 18px -14px rgba(0, 0, 51, 0.6); }
+.ms-filtro:active { transform: scale(0.96); color: #fff; background: var(--ms-plomo); border-color: var(--ms-plomo); }
+.ms-filtro.activo { color: #fff; background: var(--ms-marino); border-color: var(--ms-marino); box-shadow: 0 10px 20px -12px rgba(0, 0, 51, 0.7); }
+.ms-filtro.activo:hover { background: var(--ms-marino-2); }
+
+/* Tarjetas */
+.ms-lista { gap: 1rem; }
+.ms .ms-tarjeta, .ms .ms-tarjeta.pendiente, .ms .ms-tarjeta.completada, .ms .ms-tarjeta.cancelada { border: 1px solid var(--ms-linea); border-left: 1px solid var(--ms-linea); }
+.ms-tarjeta { --ms-acento: #6b6f7b; position: relative; gap: 1.1rem; padding: 1.2rem 1.35rem; border-radius: 22px; box-shadow: inset 5px 0 0 var(--ms-acento), 0 1px 2px rgba(0, 0, 51, 0.04);
+  transition: transform 0.3s var(--ms-curva), box-shadow 0.3s, border-color 0.3s, background 0.3s; animation: ms-entra 0.55s var(--ms-curva) backwards; }
+.ms-tarjeta.programada { --ms-acento: #1D1D1B; }
+.ms-tarjeta.pendiente { --ms-acento: #f0b429; }
+.ms-tarjeta.completada { --ms-acento: #000033; }
+.ms-tarjeta.cancelada { --ms-acento: #b3b6c0; }
+.ms-lista > li:nth-child(2) { animation-delay: 0.06s; }
+.ms-lista > li:nth-child(3) { animation-delay: 0.12s; }
+.ms-lista > li:nth-child(4) { animation-delay: 0.18s; }
+.ms-lista > li:nth-child(5) { animation-delay: 0.24s; }
+.ms-lista > li:nth-child(n+6) { animation-delay: 0.3s; }
+.ms-tarjeta:hover { transform: translateY(-3px); border-color: #b9bfd6; box-shadow: inset 5px 0 0 var(--ms-acento), 0 22px 34px -24px rgba(0, 0, 51, 0.5); }
+
+/* El bloque de la fecha: degradado azul marino y se inclina un poco al pasar el mouse por la tarjeta */
+.ms-fecha { width: 66px; height: 70px; border-radius: 18px; background: linear-gradient(145deg, #1D1D1B 0%, #000033 100%); box-shadow: 0 10px 18px -12px rgba(0, 0, 51, 0.8); transition: transform 0.3s var(--ms-curva), box-shadow 0.3s; }
+.ms-tarjeta:hover .ms-fecha { transform: rotate(-5deg) scale(1.06); box-shadow: 0 14px 22px -12px rgba(0, 0, 51, 0.9); }
+.ms-tarjeta.cancelada .ms-fecha { background: #b3b6c0; box-shadow: none; }
+.ms-dia { font-family: 'Sora', sans-serif; letter-spacing: -0.03em; }
+.ms-cab h3 { font-family: 'Sora', sans-serif; font-size: 18px; letter-spacing: -0.02em; }
+
+/* Estados con un puntito */
+.ms-estado { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.75rem; }
+.ms-estado::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.ms-estado.programada { color: #000033; background: #e8e9f4; }
+
+/* Botones */
+.ms-boton { padding: 0.6rem 1.15rem; border-color: #c4c9dd; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s; }
+.ms-boton:hover:not(:disabled) { transform: translateY(-1px); background: var(--ms-suave); border-color: var(--ms-marino); }
+.ms-boton:active:not(:disabled) { transform: scale(0.97); color: #fff; background: var(--ms-plomo); border-color: var(--ms-plomo); }
+.ms-boton.primario { background: var(--ms-marino); border-color: var(--ms-marino); }
+.ms-boton.primario:hover:not(:disabled) { background: var(--ms-marino-2); border-color: var(--ms-marino-2); box-shadow: 0 12px 20px -14px rgba(0, 0, 51, 0.9); }
+.ms-boton.peligro { color: #1D1D1B; border-color: #1D1D1B; }
+.ms-boton.peligro:hover:not(:disabled) { background: #f1f1f4; }
+.ms-boton.peligro.solido { background: #1D1D1B; border-color: #1D1D1B; }
+.ms-nota { border-radius: 14px; transition: background 0.25s; }
+.ms-nota:hover { background: #e6e8f1; }
+
+/* Sin sesiones */
+.ms-vacio { padding: 3rem 1.5rem; background: #fff; border: 1px dashed #c4c9dd; border-radius: 22px; animation: ms-entra 0.55s var(--ms-curva) backwards; }
+
+/* Ventanas emergentes con los mismos colores */
+.ms-modal { border-radius: 22px; animation: ms-entra 0.4s var(--ms-curva) backwards; }
+.ms-modal .ms-boton { border-color: #c4c9dd; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s; }
+.ms-modal .ms-boton:hover:not(:disabled) { background: var(--ms-suave); border-color: #000033; }
+.ms-modal .ms-boton:active:not(:disabled) { color: #fff; background: #6b6f7b; border-color: #6b6f7b; transform: scale(0.97); }
+.ms-modal .ms-boton.primario { background: #000033; border-color: #000033; }
+.ms-modal .ms-boton.primario:hover:not(:disabled) { background: #15154f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-tarjeta, .ms-vacio, .ms-modal { animation: none; }
+  .ms-tarjeta:hover, .ms-filtro:hover, .ms-boton:hover:not(:disabled) { transform: none; }
+  .ms-tarjeta:hover .ms-fecha { transform: none; }
+}
+
+/* ======================================================================================================================
+   Ajuste de colores: la base es negro y blanco; el azul marino queda solo en detalles (el bloque de la fecha, algunos bordes).
+   Cada estado lleva un punto de color: completada en verde, cancelada en rojo, pendiente en ámbar y programada en azul marino.
+   ====================================================================================================================== */
+.ms { --ms-marino: #1D1D1B; --ms-marino-2: #33332f; }
+.ms-filtro.activo { box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.55); }
+.ms-boton.primario:hover:not(:disabled) { box-shadow: 0 12px 20px -14px rgba(0, 0, 0, 0.8); }
+.ms-modal .ms-boton.primario { background: #1D1D1B; border-color: #1D1D1B; }
+.ms-modal .ms-boton.primario:hover:not(:disabled) { background: #33332f; }
+.ms-modal .ms-boton:hover:not(:disabled) { border-color: #1D1D1B; }
+
+.ms-tarjeta.programada { --ms-acento: #1D1D1B; }
+.ms-tarjeta.completada { --ms-acento: #16a34a; }
+.ms-tarjeta.pendiente { --ms-acento: #f0b429; }
+.ms-tarjeta.cancelada { --ms-acento: #e5484d; }
+
+.ms-estado { color: #1D1D1B; background: #f1f2f6; }
+.ms-estado.completada { color: #166534; background: #e6f6ec; }
+.ms-estado.cancelada { color: #b42318; background: #fdecec; }
+.ms-estado.pendiente { color: #7a4b00; background: #fff3d1; }
+.ms-estado.programada { color: #000033; background: #eceef6; }
+.ms-estado::before { width: 8px; height: 8px; }
+.ms-estado.completada::before { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+.ms-estado.cancelada::before { background: #e5484d; box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.2); }
+.ms-estado.pendiente::before { background: #f0b429; box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.25); }
+.ms-estado.programada::before { background: #000033; box-shadow: 0 0 0 3px rgba(0, 0, 51, 0.14); }
+.ms-tarjeta.completada .ms-fecha { background: linear-gradient(145deg, #1D1D1B 0%, #000033 140%); }
+
+/* ---------- Calificar al estudiante (el mentor) y calificar al mentor (el estudiante) ---------- */
+.ms-etiqueta-cal { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6f7b; }
+.ms-obligatoria { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem !important; padding: 0.3rem 0.8rem; font-size: 13px; font-weight: 600; color: #b42318; background: #fdecec; border-radius: 999px; }
+.ms-obligatoria::before { content: ''; width: 7px; height: 7px; background: #e5484d; border-radius: 50%; }
+
+/* La ventana que el mentor no puede cerrar hasta calificar. Queda por debajo de la sala virtual (z-index 200). */
+.cal-obl-velo { z-index: 150; background: rgba(2, 2, 12, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.cal-obl { border-top: 4px solid #e5484d; animation: ms-entra 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.cal-obl-cuenta { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem !important; padding: 0.25rem 0.75rem; font-size: 12.5px; font-weight: 700; color: #b42318; background: #fdecec; border-radius: 999px; }
+.cal-obl-cuenta i { width: 8px; height: 8px; background: #e5484d; border-radius: 50%; animation: ms-latir 2s ease-out infinite; }
+@keyframes ms-latir { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); } }
+@media (prefers-reduced-motion: reduce) { .cal-obl, .cal-obl-cuenta i { animation: none; } }
+
+/* ---------- Nota del estudiante (1 a 20) ---------- */
+.nota-selector { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; margin: 0.8rem 0 0.4rem; }
+.nota-num { aspect-ratio: 1; display: grid; place-items: center; padding: 0; font: inherit; font-size: 14px; font-weight: 700; color: #1D1D1B; background: #f3f4f8; border: 1px solid #dcdfe9; border-radius: 12px; cursor: pointer;
+  transition: transform 0.2s, background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.nota-num:hover { transform: translateY(-2px); border-color: #1D1D1B; background: #fff; }
+.nota-num:active { transform: scale(0.94); color: #fff; background: #6b6f7b; border-color: #6b6f7b; }
+.nota-num.elegida { color: #fff; transform: scale(1.08); }
+.nota-num.elegida.baja { background: #e5484d; border-color: #e5484d; box-shadow: 0 8px 16px -8px rgba(229, 72, 77, 0.8); }
+.nota-num.elegida.media { background: #f0a30a; border-color: #f0a30a; box-shadow: 0 8px 16px -8px rgba(240, 163, 10, 0.8); }
+.nota-num.elegida.alta { background: #16a34a; border-color: #16a34a; box-shadow: 0 8px 16px -8px rgba(22, 163, 74, 0.8); }
+.nota-pildora { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0.2rem 0.75rem; font-size: 13px; font-weight: 600; border-radius: 999px; }
+.nota-pildora b { font-size: 17px; font-weight: 800; }
+.nota-pildora.baja { color: #b42318; background: #fdecec; }
+.nota-pildora.media { color: #7a4b00; background: #fff3d1; }
+.nota-pildora.alta { color: #166534; background: #e6f6ec; }
+@media (max-width: 460px) { .nota-selector { grid-template-columns: repeat(5, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .nota-num { transition: none; } .nota-num:hover, .nota-num.elegida { transform: none; } }
+
+/* ---------- Buscar entre las sesiones y separarlas en «Próximas» e «Historial» ---------- */
+.ms-herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1.4rem; padding: 0.7rem; background: #fff; border: 1px solid #dcdfe9; border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 51, 0.04); }
+.ms-buscar { flex: 1 1 240px; display: flex; align-items: center; gap: 0.55rem; padding: 0 0.9rem; color: #6b6f7b; background: #f3f4f8; border: 1px solid transparent; border-radius: 999px; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.ms-buscar:focus-within { background: #fff; border-color: #1D1D1B; box-shadow: 0 0 0 4px rgba(0, 0, 51, 0.07); }
+.ms-buscar input { flex: 1; min-width: 0; padding: 0.65rem 0; font: inherit; font-size: 14.5px; color: #1D1D1B; background: none; border: 0; outline: none; }
+.ms-herramientas select, .ms-fecha-filtro input { padding: 0.6rem 0.9rem; font: inherit; font-size: 14px; color: #1D1D1B; background: #f3f4f8; border: 1px solid transparent; border-radius: 999px; transition: background 0.2s, border-color 0.2s; }
+.ms-herramientas select:hover, .ms-fecha-filtro input:hover { background: #eceef6; }
+.ms-herramientas select:focus-visible, .ms-fecha-filtro input:focus-visible { outline: none; background: #fff; border-color: #1D1D1B; }
+.ms-fecha-filtro { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 13px; font-weight: 600; color: #6b6f7b; }
+.ms-limpiar { padding: 0.55rem 1rem; font: inherit; font-size: 13.5px; font-weight: 700; color: #1D1D1B; background: none; border: 1px solid #c4c9dd; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.ms-limpiar:hover { color: #fff; background: #1D1D1B; border-color: #1D1D1B; }
+.ms-limpiar:active { background: #6b6f7b; border-color: #6b6f7b; }
+.ms-grupo + .ms-grupo { margin-top: 1.8rem; }
+.ms-grupo-titulo { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem !important; font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.ms-grupo-titulo span { padding: 0.1rem 0.6rem; font-family: 'DM Sans', sans-serif; font-size: 12.5px; font-weight: 700; color: #1D1D1B; background: #eceef6; border-radius: 999px; }
+@media (max-width: 640px) { .ms-herramientas { padding: 0.6rem; } .ms-herramientas > * { flex: 1 1 100%; } }

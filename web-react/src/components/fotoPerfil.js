@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/authContext';
 
 // Aviso entre pantallas: cuando alguien cambia su foto, el avatar del menú se actualiza solo.
-export const EVENTO_PERFIL = 'techlink:perfil-actualizado';
+const EVENTO_PERFIL = 'techlink:perfil-actualizado';
 export const avisarPerfilActualizado = () => window.dispatchEvent(new Event(EVENTO_PERFIL));
 
 // Aviso en tiempo real del servidor: alguien (cualquiera) cambió o quitó su foto. detail = { id, v } (v = null si la quitó).

@@ -1,0 +1,125 @@
+/* Inicio del mentor: mismo diseño que el del estudiante (Inicio.css), con la paleta blanco / negro #1D1D1B / azul marino #000033
+   y unos retoques: el video con el mismo degradado del banner del estudiante, transiciones de color y los avisos nuevos en rojo. */
+
+/* En el inicio del mentor el fondo es blanco, liso (sin color ni degradado); las demás secciones conservan el suyo */
+.pt.pm:has(.in-m) { background: #fff; }
+
+.pt-campana, .pt-perfil { transition: background 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s; }
+.pt-campana:hover, .pt-perfil:hover { background: #fff; border-color: #1D1D1B; transform: translateY(-2px); box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(0, 0, 0, 0.08); }
+
+.in-m { --in-acento: #000033; --in-lavanda: #a9aed3; --m-linea: #dcdfe9; gap: 1.25rem; }
+.in-m .in-cab h1 { margin-bottom: 0.25rem; }
+.in-m .in-cab h1 span { color: transparent; background: linear-gradient(90deg, #000033 0%, #3a3f9a 100%); -webkit-background-clip: text; background-clip: text; }
+
+/* ---------- Banner: el video lleva el mismo degradado del banner del estudiante (oscuro a la izquierda, se aclara a la derecha) ---------- */
+.in-hero.in-hero-mentor { min-height: 250px; margin-bottom: 0; padding: 1.6rem clamp(1.25rem, 3vw, 2.25rem); background: #0a0a14; }
+.in-hero-mentor::before { display: none; }
+.in-hero-mentor .in-hero-texto { z-index: 2; max-width: 470px; gap: 0.55rem; }
+.in-hero-mentor .in-hero-lema { font-size: clamp(26px, 3.2vw, 38px); }
+.in-hero-mentor .in-hero-video { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+/* El video se ve entero (la persona completa, sin recortar la cara), pegado a la derecha y fundido hacia la izquierda */
+.in-hero-mentor .in-hero-video video { position: absolute; top: 0; right: 0; display: block; height: 100%; width: auto; max-width: 70%; object-fit: cover; filter: saturate(1.05) contrast(1.05);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%, #000 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%, #000 100%); }
+.in-hero-mentor .in-hero-video::after { content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 10, 20, 0.97) 0%, rgba(10, 10, 20, 0.92) 42%, rgba(0, 0, 51, 0.6) 72%, rgba(0, 0, 51, 0.3) 100%),
+    radial-gradient(60% 120% at 85% 100%, rgba(60, 70, 180, 0.28), transparent 70%); }
+@media (max-width: 760px) {
+  .in-hero-mentor .in-hero-video::after { background: rgba(10, 10, 20, 0.8); }
+}
+
+/* ---------- Los tres números: al pasar el mouse sube, el borde cambia de color y el icono se invierte ---------- */
+.in-m .in-dato { border: 1px solid var(--m-linea); border-radius: 18px; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s, background 0.3s; }
+.in-m .in-dato:hover { transform: translateY(-4px); border-color: #1D1D1B; background: #fff; box-shadow: 0 18px 28px -20px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(0, 0, 0, 0.07); }
+.in-m .in-dato:active { transform: translateY(-1px) scale(0.99); background: #f1f2f6; }
+.in-m .in-dato-icono { color: #1D1D1B; background: #e8e9f4; transition: background 0.3s, color 0.3s, transform 0.3s, box-shadow 0.3s; }
+.in-m .in-dato:hover .in-dato-icono { color: #fff; background: #1D1D1B; transform: rotate(-7deg) scale(1.08); box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.12); }
+.in-m .in-dato small { transition: color 0.3s; }
+.in-m .in-dato:hover small { color: #1D1D1B; }
+
+/* ---------- Próxima sesión: la misma tarjeta, con un degradado negro a azul marino en lugar de negro plano ---------- */
+.in-m .in-fila-superior { margin-bottom: 0; }
+.in-m .in-sesion-tarjeta { border-radius: 20px; background: radial-gradient(90% 140% at 100% 0%, rgba(60, 70, 180, 0.3), transparent 60%), linear-gradient(140deg, #1D1D1B 0%, #000033 100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s; }
+.in-m .in-sesion-tarjeta:hover { transform: translateY(-3px); box-shadow: 0 22px 34px -22px rgba(0, 0, 51, 0.85), 0 0 0 4px rgba(0, 0, 51, 0.12); }
+.in-m .in-sesion-tarjeta h2 { color: rgba(255, 255, 255, 0.7); }
+.in-m .in-sesion-tarjeta .in-boton { white-space: nowrap; color: #000033; background: #fff; transition: background 0.25s, transform 0.25s, box-shadow 0.25s; }
+.in-m .in-sesion-tarjeta .in-boton:hover { background: #e8e9f4; transform: translateY(-2px); box-shadow: 0 12px 20px -14px rgba(255, 255, 255, 0.5); }
+.in-m .in-sesion-tarjeta .in-enlace { color: #fff; }
+
+/* ---------- Tu semana (el calendario de siempre, con un cambio de color al pasar el mouse) y avisos ---------- */
+.in-m .in-bloque { border-color: var(--m-linea); }
+.in-m .in-dia:hover { background: #e8e9f4; border-color: #1D1D1B; }
+.in-m .in-dia.hoy .in-dia-num { background: #1D1D1B; }
+.in-m .in-dia .m-sesion, .in-m .in-leyenda .m-sesion { background: #1D1D1B; }
+.in-m .in-dia .m-meta { border-color: #1D1D1B; }
+.in-m .in-lista li { transition: background 0.25s; }
+.in-m .in-lista li:hover { background: #f3f4f8; }
+
+/* Avisos nuevos en rojo: el contador junto al título y un punto rojo que late en cada aviso sin leer */
+.im-nuevos { display: inline-block; margin-left: 0.6rem; padding: 0.15rem 0.55rem; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: #fff; background: #e5484d; border-radius: 999px; animation: im-rojo 2.2s ease-out infinite; }
+.in-m .in-bloque h2::before { flex: none; }
+.in-m .in-aviso.nuevo .in-punto { background: #e5484d; border-color: #e5484d; animation: im-rojo 2.2s ease-out infinite; }
+.in-m .in-aviso.nuevo .in-fila-texto strong { color: #0b0b0c; }
+@keyframes im-rojo { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); } 70%, 100% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .im-nuevos, .in-m .in-aviso.nuevo .in-punto { animation: none; }
+  .in-m .in-dato:hover, .in-m .in-sesion-tarjeta:hover { transform: none; }
+}
+
+/* ---------- Inicio: la imagen completa (sin marco) con su frase, y a la derecha los tres cuadritos y el calendario pequeño ---------- */
+.im4-fila { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 1.5rem; align-items: center; animation: in-entrar 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: 0.2s; }
+.im4-imagen { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+/* La imagen se ve entera; los bordes se difuminan hacia el blanco para que no parezca un cuadro. */
+.im4-imagen img { display: block; width: 100%; max-width: 460px; height: auto; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-composite: intersect; }
+.im4-imagen:hover img { transform: scale(1.03); }
+.im4-imagen figcaption { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; max-width: 30rem; margin-top: -1.2rem; text-align: center; }
+.im4-imagen figcaption span { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #6b6f7b; }
+.im4-imagen figcaption span::before { content: ''; width: 22px; height: 1.5px; background: currentColor; }
+.im4-imagen figcaption p { margin: 0; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: clamp(18px, 2vw, 22px); font-weight: 500; line-height: 1.32; color: #1D1D1B; }
+.im4-imagen figcaption small { font-size: 13px; font-weight: 600; color: #6b6f7b; }
+
+.im4-lado { display: flex; flex-direction: column; gap: 1rem; }
+/* Los tres números como cuadritos (uno al lado del otro, cada uno casi cuadrado) */
+.im4-cuadros { gap: 0.75rem; }
+.in-m .im4-cuadros .in-dato { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.7rem; aspect-ratio: 1 / 1; padding: 1rem; }
+.in-m .im4-cuadros .in-dato strong { font-size: 24px; }
+.in-m .im4-cuadros .in-dato small { font-size: 12.5px; }
+
+/* El calendario, lo más pequeño */
+.in-m .im4-semana { gap: 0.6rem; padding: 1rem 1.1rem; border-radius: 18px; }
+.in-m .im4-semana .in-semana { gap: 0.3rem; }
+.in-m .im4-semana .in-dia { padding: 0.45rem 0 0.35rem; border-radius: 12px; }
+.in-m .im4-semana .in-dia-num { font-size: 14px; }
+.in-m .im4-semana .in-dia-letra { font-size: 10px; }
+.in-m .im4-semana .in-leyenda { display: none; }
+
+@media (max-width: 980px) {
+  .im4-fila { grid-template-columns: 1fr; }
+  .im4-imagen img { max-width: 380px; }
+}
+@media (max-width: 560px) {
+  .in-m .im4-cuadros .in-dato { aspect-ratio: auto; }
+  .im4-cuadros { grid-template-columns: 1fr; }
+  .in-m .im4-cuadros .in-dato { flex-direction: row; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { .im4-fila { animation: none; } .im4-imagen:hover img { transform: none; } }
+
+/* La imagen con un velo blanco suave, para que no destaque tanto. */
+.im4-imagen img { opacity: 0.72; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s; }
+.im4-imagen:hover img { opacity: 0.9; }
+
+/* Letras que estaban muy pequeñas (sin pasarse). */
+.in-m .in-sub { font-size: 17px; }
+.in-hero-mentor .in-hero-texto p { font-size: 17px; line-height: 1.5; }
+.in-m .in-dato small, .in-m .im4-cuadros .in-dato small { font-size: 13.5px; }
+.im4-imagen figcaption small { font-size: 14px; }
+.in-m .im4-semana .in-dia-letra { font-size: 11px; }
+.in-m .in-enlace { font-size: 14.5px; }
+
+/* Los cuadritos del banner (los mismos del estudiante) van por encima del video, a la derecha */
+.in-hero-mentor .in-escalera { z-index: 2; align-self: flex-end; }

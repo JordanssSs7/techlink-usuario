@@ -189,3 +189,9 @@
 .co-vista-mas:hover, .co-vista-abrir:hover { background: #f1f1f3; }
 @keyframes co-vista-pulso { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .co-vista.cargando { animation: none; } .co-vista-marco, .co-vista-marco::after { transition: none; } }
+
+/* «Agendar otra sesión» (portal del mentor): el botón se veía blanco sobre blanco porque aquí no estaban definidos los colores. */
+.co-seguimiento { --co-marino: #1D1D1B; --co-marino-2: #33332f; --co-suave: #eef0f6; }
+.co-seguimiento .co-boton.primario { color: #fff; background: #1D1D1B; border-color: #1D1D1B; box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.7); transition: background 0.25s, transform 0.2s, box-shadow 0.25s; }
+.co-seguimiento .co-boton.primario:hover:not(:disabled) { background: #33332f; transform: translateY(-2px); box-shadow: 0 14px 24px -14px rgba(0, 0, 0, 0.8); }
+.co-seguimiento .co-boton.primario:active:not(:disabled) { transform: scale(0.98); background: #6b6f7b; border-color: #6b6f7b; }

@@ -3,6 +3,7 @@ import './Seguimiento.css';
 import { useAuth } from '../auth/authContext';
 import Cargando from './Cargando';
 import { MESES, aIso, deIso, fechaCorta, hoyLocal, lunesDe, sumarDias } from './fechasSeguimiento';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 function rotuloSemana(desde) {
   const hasta = sumarDias(desde, 6);
@@ -12,7 +13,7 @@ function rotuloSemana(desde) {
 }
 
 // Barra de progreso de la semana. Se anima sola cuando cambia el porcentaje (al marcar una meta).
-export function BarraProgreso({ progreso }) {
+function BarraProgreso({ progreso }) {
   return (
     <div className="sg-progreso-caja">
       <div className="sg-progreso-texto">
@@ -65,6 +66,7 @@ function FilaMeta({ meta, ocupada, onMarcar, onQuitar }) {
 // la base y el progreso se actualiza al instante.
 export default function Metas() {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['metas']); // tiempo real: sube cuando alguien cambia estos datos
   const [semana, setSemana] = useState(() => lunesDe(hoyLocal()));
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
@@ -94,7 +96,7 @@ export default function Metas() {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, semanaIso, version]);
+  }, [authFetch, semanaIso, version, vivo]);
 
   useEffect(() => {
     let activo = true;

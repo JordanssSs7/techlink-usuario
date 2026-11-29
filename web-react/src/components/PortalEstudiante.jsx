@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './PortalEstudiante.css';
+import './Adaptacion.css';
 import { useAuth } from '../auth/authContext';
 import InicioEstudiante from './InicioEstudiante';
 import DirectorioMentores from './DirectorioMentores';
@@ -14,6 +15,8 @@ import CentroAyuda from './CentroAyuda';
 import Notificaciones from './Notificaciones';
 import useNotificacionesPendientes from './useNotificaciones';
 import MiCuenta from './MiCuenta';
+import PanelNotificaciones from './PanelNotificaciones';
+import CalificacionObligatoria from './CalificacionObligatoria';
 import PostularMentor from './PostularMentor';
 import Avatar from './Avatar';
 import { useFotoPropia } from './fotoPerfil';
@@ -120,6 +123,7 @@ export default function PortalEstudiante() {
     return () => window.removeEventListener('techlink:ir', ir);
   }, []);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [panelAbierto, setPanelAbierto] = useState(false); // el panel de avisos que abre la campana
   const { pendientes, poner: ponerPendientes } = useNotificacionesPendientes();
 
   const primerNombre = (usuario.nombres || '').split(' ')[0];
@@ -147,7 +151,7 @@ export default function PortalEstudiante() {
     <button
       key={s.id}
       type="button"
-      className={`pt-enlace${seccion === s.id ? ' activo' : ''}`}
+      className={`pt-enlace${seccion === s.id ? ' activo' : ''}${s.id === 'notificaciones' ? ' pt-solo-movil' : ''}`}
       aria-current={seccion === s.id ? 'page' : undefined}
       onClick={() => irA(s.id)}
     >
@@ -210,7 +214,7 @@ export default function PortalEstudiante() {
       <div className="pt-principal">
         {/* Barra superior (solo en pantallas anchas): avisos y acceso a la cuenta */}
         <div className="pt-barra">
-          <button type="button" className="pt-campana" onClick={() => irA('notificaciones')}
+          <button type="button" className="pt-campana" onClick={() => setPanelAbierto((v) => !v)} aria-expanded={panelAbierto}
             aria-label={pendientes > 0 ? `Notificaciones, ${pendientes} sin leer` : 'Notificaciones'}>
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...trazo}>
               <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9" /><path d="M10 20a2 2 0 0 0 4 0" />
@@ -221,6 +225,8 @@ export default function PortalEstudiante() {
             <Avatar idUsuario={fotoPropia.idUsuario} tieneFoto={fotoPropia.tieneFoto} version={fotoPropia.version} iniciales={iniciales} tamano={34} />
             <span>{primerNombre}</span>
           </button>
+          <PanelNotificaciones abierto={panelAbierto} onCerrar={() => setPanelAbierto(false)} onCambio={ponerPendientes}
+            onPreferencias={() => { setPanelAbierto(false); irA('notificaciones'); }} />
         </div>
         <div className="pt-cuerpo">
           {seccion === 'inicio' && (
@@ -314,6 +320,8 @@ export default function PortalEstudiante() {
 
       </div>
 
+      {/* Al terminar la hora de cada sesión, el estudiante tiene que calificar a su mentor */}
+      <CalificacionObligatoria seccion={seccion} />
       <PerfilDesdeAviso />
       <AsistenteChat contexto={seccion} rol="ESTUDIANTE" />
     </div>

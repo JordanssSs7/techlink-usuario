@@ -1,0 +1,47 @@
+/* Panel de notificaciones (se abre con la campana). Blanco, negro y azul marino; los avisos nuevos llevan un punto rojo. */
+.np {
+  position: absolute; top: calc(100% + 0.7rem); right: 0; z-index: 80; width: min(410px, calc(100vw - 2rem)); max-height: min(74vh, 600px);
+  display: flex; flex-direction: column; overflow: hidden; color: #1D1D1B; background: #fff; border: 1px solid #dcdfe9; border-radius: 22px;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 51, 0.45), 0 4px 14px rgba(0, 0, 0, 0.08); transform-origin: top right; animation: np-abrir 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes np-abrir { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.np-cab { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.1rem 0.7rem 1.3rem; }
+.np-cab h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.np-cerrar { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: #1D1D1B; background: #f1f2f6; border: 0; border-radius: 50%; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.2s; }
+.np-cerrar:hover { color: #fff; background: #1D1D1B; transform: rotate(90deg); }
+.np-cerrar:active { background: #6b6f7b; }
+
+.np-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.5rem 0.5rem; scrollbar-width: thin; }
+.np-cuerpo ul { margin: 0; padding: 0; list-style: none; }
+.np-grupo { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.8rem 0.3rem; }
+.np-grupo h3 { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 14px; font-weight: 800; }
+.np-grupo h3 span { padding: 0.05rem 0.5rem; font-size: 11.5px; font-weight: 700; color: #fff; background: #e5484d; border-radius: 999px; }
+.np-leer { padding: 0.25rem 0.5rem; font: inherit; font-size: 12.5px; font-weight: 700; color: #000033; background: none; border: 0; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+.np-leer:hover { background: #eceef6; }
+
+.np-fila { display: flex; align-items: flex-start; gap: 0.85rem; width: 100%; padding: 0.7rem 0.8rem; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-radius: 16px; cursor: pointer;
+  transition: background 0.2s, transform 0.2s; animation: np-entra 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes np-entra { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+.np-fila:hover { background: #f3f4f8; }
+.np-fila:active { background: #e6e8f1; transform: scale(0.99); }
+.np-fila.nueva { background: #f6f7fb; }
+.np-fila .avatar, .np-fila .avatar-marco { flex: none; }
+.np-icono { flex: none; display: grid; place-items: center; width: 46px; height: 46px; color: #000033; background: #e8e9f4; border-radius: 50%; transition: background 0.25s, color 0.25s; }
+.np-fila:hover .np-icono { color: #fff; background: #000033; }
+.np-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.np-texto strong { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.np-texto > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.4; color: #4a4f5c; }
+.np-texto small { font-size: 12px; font-weight: 600; color: #6b6f7b; }
+.np-fila.nueva .np-texto small { color: #000033; }
+.np-punto { flex: none; width: 10px; height: 10px; margin-top: 0.45rem; background: #e5484d; border-radius: 50%; animation: np-latir 2.2s ease-out infinite; }
+@keyframes np-latir { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(229, 72, 77, 0); } }
+.np-vacio { margin: 0; padding: 2rem 1rem; text-align: center; font-size: 14px; color: #6b6f7b; }
+
+.np-pie { flex: none; padding: 0.55rem 1rem; text-align: center; border-top: 1px solid #ececf2; }
+.np-pie button { padding: 0.4rem 0.9rem; font: inherit; font-size: 13px; font-weight: 700; color: #1D1D1B; background: none; border: 0; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.np-pie button:hover { color: #fff; background: #1D1D1B; }
+.np :focus-visible { outline: 2px solid #000033; outline-offset: 2px; }
+
+/* En la barra lateral, «Notificaciones» solo se queda en pantallas pequeñas (donde no hay campana arriba) */
+@media (min-width: 1025px) { .pt-solo-movil { display: none; } }
+@media (prefers-reduced-motion: reduce) { .np, .np-fila, .np-punto { animation: none; } .np-cerrar:hover { transform: none; } }

@@ -327,3 +327,6 @@
   .pf-cifras dd { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .pf-cabecera, .pf-tarjeta { animation: none; } }
+
+/* Portada por defecto de un perfil ajeno (cuando no subió una): más baja y en azul marino suave, no un bloque negro */
+.cu-portada.publica.sin-imagen { height: clamp(96px, 14vw, 150px); background: linear-gradient(120deg, #1b2a4e 0%, #34436d 55%, #5a6a93 100%); }

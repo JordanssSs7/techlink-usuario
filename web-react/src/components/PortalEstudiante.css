@@ -78,12 +78,14 @@
 .pt-principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pt-cuerpo {
   flex: 1; width: 100%; max-width: 1440px; margin: 0 auto;
-  padding: clamp(1rem, 3vh, 1.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+  padding: 1.3rem clamp(1rem, 4vw, 2.5rem) 3rem;
 }
 .pt-seccion { max-width: 1040px; margin: 0 auto; animation: pt-subir 0.5s var(--curva) backwards; }
 
 /* Barra superior (solo en pantallas anchas): avisos y acceso a la cuenta */
-.pt-barra { display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; padding: 1rem clamp(1rem, 4vw, 2.5rem) 0; }
+/* Va en la misma fila que el título de cada sección (no ocupa una fila propia arriba), a la derecha. */
+.pt-principal { position: relative; }
+.pt-barra { position: absolute; top: 1.1rem; right: clamp(1rem, 4vw, 2.5rem); z-index: 6; display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; padding: 0; }
 .pt-campana {
   position: relative; display: grid; place-items: center; width: 40px; height: 40px;
   color: var(--tinta); background: var(--blanco); border: 1px solid var(--linea); border-radius: 50%; cursor: pointer; transition: background 0.15s;

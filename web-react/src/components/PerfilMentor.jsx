@@ -4,6 +4,10 @@ import './PerfilMentor.css';
 import { useAuth } from '../auth/authContext';
 import { hora12 } from './horas';
 import SelectorHora from './SelectorHora';
+import PostularCurso from './PostularCurso';
+import Avatar from './Avatar';
+import { useFotoPropia } from './fotoPerfil';
+import './PerfilPostular.css';
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
@@ -66,8 +70,10 @@ function EtiquetasInput({ id, etiqueta, valores, onChange, placeholder, error })
 
 // Pantalla del mentor (HU-05): fortalezas, cursos dominados, áreas de conocimiento y disponibilidad semanal.
 export default function PerfilMentor() {
-  const { authFetch } = useAuth();
-  const [catalogo, setCatalogo] = useState([]);
+  const { authFetch, usuario } = useAuth();
+  const fotoPropia = useFotoPropia();
+  const [recarga, setRecarga] = useState(0); // sube al cancelar los cambios, para volver a pedir el perfil guardado
+  const [misCursos, setMisCursos] = useState([]); // los cursos que ya le aprobaron (no se agregan desde aquí)
   const [especialidad, setEspecialidad] = useState('');
   const [fortalezas, setFortalezas] = useState([]);
   const [areas, setAreas] = useState([]);
@@ -84,15 +90,11 @@ export default function PerfilMentor() {
     let activo = true;
     async function cargar() {
       try {
-        const [respCursos, respPerfil] = await Promise.all([
-          authFetch('/api/cursos'),
-          authFetch('/api/mentor/perfil')
-        ]);
-        if (!respCursos.ok || !respPerfil.ok) throw new Error();
-        const cursos = await respCursos.json();
+        const respPerfil = await authFetch('/api/mentor/perfil');
+        if (!respPerfil.ok) throw new Error();
         const perfil = await respPerfil.json();
         if (!activo) return;
-        setCatalogo(cursos);
+        setMisCursos(perfil.cursos);
         setEspecialidad(perfil.especialidad ?? '');
         setFortalezas(perfil.fortalezas);
         setAreas(perfil.areas);
@@ -113,14 +115,11 @@ export default function PerfilMentor() {
     return () => { activo = false; };
     // authFetch cambia con la sesión; solo se carga una vez al abrir la pantalla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [recarga]);
+
+  const cancelarCambios = () => { setSinGuardar(false); setGuardado(false); setErrors({}); setRecarga((v) => v + 1); };
 
   const marcarCambio = () => { setGuardado(false); setSinGuardar(true); setErrors({}); };
-
-  const alternarCurso = (id) => {
-    marcarCambio();
-    setCursoIds((actuales) => (actuales.includes(id) ? actuales.filter((c) => c !== id) : [...actuales, id]));
-  };
 
   const cambiarHorario = (indice, cambios) => {
     marcarCambio();
@@ -186,16 +185,40 @@ export default function PerfilMentor() {
     return clave ? errors[clave] : null;
   };
 
+  const nombre = [usuario.nombres, usuario.apellidos && usuario.apellidos !== '-' ? usuario.apellidos : ''].filter(Boolean).join(' ');
+  const iniciales = nombre.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const horariosActivos = horarios.filter((h) => h.activo && h.diaSemana).length;
+
   return (
-    // El título y la barra lateral los pone el portal del mentor; aquí solo va el formulario, dentro de una tarjeta.
-    <div className="login-page mentor-perfil">
-        <div className="mentor-caja">
-          {cargando ? (
-            <p className="login-subtitle" role="status">Cargando tu perfil...</p>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate onChange={marcarCambio}>
-              {errors.global && <div className="login-alert" role="alert">{errors.global}</div>}
-              {guardado && <div className="login-success" role="status">Perfil guardado correctamente.</div>}
+    // El título y la barra lateral los pone el portal del mentor; aquí va la cabecera con tus cifras y el formulario en secciones.
+    <div className="pmv">
+      {cargando ? (
+        <p className="pmv-vacio" role="status">Cargando tu perfil…</p>
+      ) : (
+        <>
+          <section className="pmv-hero" aria-label="Resumen de tu perfil">
+            <div className="pmv-hero-id">
+              <Avatar idUsuario={fotoPropia.idUsuario} tieneFoto={fotoPropia.tieneFoto} version={fotoPropia.version} iniciales={iniciales} tamano={92} insignia />
+              <div>
+                <p className="pmv-etiqueta">Tu perfil de mentor</p>
+                <h2>{nombre}</h2>
+                <p>{especialidad.trim() || 'Agrega tu especialidad para que los estudiantes te encuentren.'}</p>
+              </div>
+            </div>
+            <ul className="pmv-cifras">
+              <li><b>{misCursos.length}</b><span>{misCursos.length === 1 ? 'curso' : 'cursos'}</span></li>
+              <li><b>{fortalezas.length}</b><span>{fortalezas.length === 1 ? 'fortaleza' : 'fortalezas'}</span></li>
+              <li><b>{horariosActivos}</b><span>{horariosActivos === 1 ? 'horario' : 'horarios'}</span></li>
+            </ul>
+          </section>
+
+          <form onSubmit={handleSubmit} noValidate onChange={marcarCambio}>
+            {errors.global && <div className="login-alert" role="alert">{errors.global}</div>}
+            {guardado && <div className="login-success" role="status">Perfil guardado correctamente.</div>}
+
+            <section className="pmv-seccion" style={{ animationDelay: '0.08s' }}>
+              <h3 className="pmv-titulo">Sobre ti</h3>
+              <p className="pmv-sub">Lo que registres aquí se usa para recomendarte a los estudiantes.</p>
 
               <div className="login-field">
                 <label htmlFor="especialidad">Especialidad (opcional)</label>
@@ -227,78 +250,78 @@ export default function PerfilMentor() {
                 placeholder="Ej. Backend, Bases de datos"
                 error={errorDeLista('areas')}
               />
+            </section>
 
-              <fieldset className="mentor-grupo">
-                <legend>Cursos que dominas</legend>
-                <div className="mentor-cursos">
-                  {catalogo.map((curso) => (
-                    <label
-                      key={curso.id}
-                      className={`mentor-curso${cursoIds.includes(curso.id) ? ' mentor-curso-activo' : ''}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={cursoIds.includes(curso.id)}
-                        onChange={() => alternarCurso(curso.id)}
-                      />
-                      {curso.nombre}
-                    </label>
-                  ))}
-                </div>
-                {errors.cursoIds && <span className="login-error">{errors.cursoIds}</span>}
-              </fieldset>
-
-              <fieldset className="mentor-grupo">
-                <legend>Disponibilidad semanal</legend>
-                {horarios.length === 0 && (
-                  <p className="login-hint">Aún no tienes horarios. Agrega los días y horas en que puedes dar mentoría.</p>
-                )}
-                {horarios.map((h, i) => (
-                  <div key={i} className="mentor-horario">
-                    <select
-                      aria-label={`Día del horario ${i + 1}`}
-                      value={h.diaSemana}
-                      onChange={(e) => cambiarHorario(i, { diaSemana: Number(e.target.value) })}
-                    >
-                      <option value="" disabled>Elige un día</option>
-                      {DIAS.map((dia, d) => <option key={dia} value={d + 1}>{dia}</option>)}
-                    </select>
-                    <SelectorHora etiqueta={`Hora de inicio del horario ${i + 1}`} valor={h.horaInicio}
-                      onChange={(v) => cambiarHorario(i, { horaInicio: v })} />
-                    <SelectorHora etiqueta={`Hora de fin del horario ${i + 1}`} valor={h.horaFin}
-                      onChange={(v) => cambiarHorario(i, { horaFin: v })} />
-                    <label className="mentor-activo">
-                      <input
-                        type="checkbox"
-                        checked={h.activo}
-                        onChange={(e) => cambiarHorario(i, { activo: e.target.checked })}
-                      />
-                      Activo
-                    </label>
-                    <button type="button" className="mentor-boton-chico" onClick={() => quitarHorario(i)}>Quitar</button>
-                    {h.diaSemana && h.horaInicio && h.horaFin && (
-                      <span className="mentor-hora12">{DIAS[h.diaSemana - 1]}: de {hora12(h.horaInicio)} a {hora12(h.horaFin)}</span>
-                    )}
-                    {errors[`disponibilidad[${i}].horaFin`] && (
-                      <span className="login-error mentor-horario-error">{errors[`disponibilidad[${i}].horaFin`]}</span>
-                    )}
-                  </div>
+            <section className="pmv-seccion" style={{ animationDelay: '0.14s' }}>
+              <h3 className="pmv-titulo">Tus cursos</h3>
+              <p className="pmv-sub">Son los cursos que un administrador te aprobó con la captura de tus notas.</p>
+              {misCursos.length === 0 && <p className="pmv-vacio">Todavía no tienes cursos aprobados. Postula a uno en la sección de abajo.</p>}
+              <ul className="pmv-cursos">
+                {misCursos.map((curso, i) => (
+                  <li key={curso.id} style={{ '--i': i }}>
+                    <span>{curso.nombre}</span>
+                    <span className="pmv-visto" aria-hidden="true">✓</span>
+                  </li>
                 ))}
-                {errors.disponibilidad && <span className="login-error">{errors.disponibilidad}</span>}
-                <button type="button" className="mentor-boton-chico mentor-agregar" onClick={agregarHorario}>
-                  + Agregar horario
-                </button>
-                <p className="login-hint">Solo los horarios marcados como activos se muestran a los estudiantes.</p>
-              </fieldset>
+              </ul>
+              {errors.cursoIds && <span className="login-error">{errors.cursoIds}</span>}
+            </section>
 
-              {sinGuardar && <p className="mentor-sin-guardar" role="status">Tienes cambios sin guardar. Pulsa «Guardar perfil» para que queden en tu cuenta.</p>}
-              <button type="submit" className="login-submit" disabled={guardando}>
-                {guardando ? 'Guardando...' : 'Guardar perfil'}
+            <PostularCurso cursosPropios={misCursos.map((c) => c.id)} />
+
+            <section className="pmv-seccion" style={{ animationDelay: '0.2s' }}>
+              <h3 className="pmv-titulo">Disponibilidad semanal</h3>
+              <p className="pmv-sub">Solo los horarios marcados como activos se muestran a los estudiantes.</p>
+              {horarios.length === 0 && (
+                <p className="pmv-vacio">Aún no tienes horarios. Agrega los días y horas en que puedes dar mentoría.</p>
+              )}
+              {horarios.map((h, i) => (
+                <div key={i} className="mentor-horario">
+                  <select
+                    aria-label={`Día del horario ${i + 1}`}
+                    value={h.diaSemana}
+                    onChange={(e) => cambiarHorario(i, { diaSemana: Number(e.target.value) })}
+                  >
+                    <option value="" disabled>Elige un día</option>
+                    {DIAS.map((dia, d) => <option key={dia} value={d + 1}>{dia}</option>)}
+                  </select>
+                  <SelectorHora etiqueta={`Hora de inicio del horario ${i + 1}`} valor={h.horaInicio}
+                    onChange={(v) => cambiarHorario(i, { horaInicio: v })} />
+                  <SelectorHora etiqueta={`Hora de fin del horario ${i + 1}`} valor={h.horaFin}
+                    onChange={(v) => cambiarHorario(i, { horaFin: v })} />
+                  <label className="mentor-activo">
+                    <input
+                      type="checkbox"
+                      checked={h.activo}
+                      onChange={(e) => cambiarHorario(i, { activo: e.target.checked })}
+                    />
+                    Activo
+                  </label>
+                  <button type="button" className="mentor-boton-chico" onClick={() => quitarHorario(i)}>Quitar</button>
+                  {h.diaSemana && h.horaInicio && h.horaFin && (
+                    <span className="mentor-hora12">{DIAS[h.diaSemana - 1]}: de {hora12(h.horaInicio)} a {hora12(h.horaFin)}</span>
+                  )}
+                  {errors[`disponibilidad[${i}].horaFin`] && (
+                    <span className="login-error mentor-horario-error">{errors[`disponibilidad[${i}].horaFin`]}</span>
+                  )}
+                </div>
+              ))}
+              {errors.disponibilidad && <span className="login-error">{errors.disponibilidad}</span>}
+              <button type="button" className="mentor-boton-chico mentor-agregar" onClick={agregarHorario}>
+                + Agregar horario
               </button>
-            </form>
-          )}
+            </section>
 
-        </div>
+            <div className={`pmv-guardar${sinGuardar ? ' cambios' : ''}`}>
+              <p role="status"><i aria-hidden="true" />{sinGuardar ? 'Tienes cambios sin guardar.' : 'Todo está guardado.'}</p>
+              <div>
+                <button type="button" className="cancelar" onClick={cancelarCambios} disabled={!sinGuardar || guardando}>Cancelar</button>
+                <button type="submit" className="guardar" disabled={guardando || !sinGuardar}>{guardando ? 'Guardando…' : 'Guardar perfil'}</button>
+              </div>
+            </div>
+          </form>
+        </>
+      )}
     </div>
   );
 }

@@ -123,3 +123,9 @@
 .mentor-hora12 { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: #6b6b72; }
 
 .mentor-sin-guardar { margin: 0 0 0.6rem; padding: 0.6rem 0.9rem; font-size: 11px; color: #7a4b00; background: #fff7e0; border: 1px solid #f0d88a; border-radius: 10px; }
+
+/* Los cursos que ya le aprobaron al mentor: fijos, con una marca */
+.mentor-cursos-fijos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.2rem 0 0.4rem; padding: 0; list-style: none; }
+.mentor-cursos-fijos li { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.95rem; font-size: 13px; font-weight: 600; color: #fff; background: #1D1D1B; border-radius: 999px; transition: background 0.25s, transform 0.2s; }
+.mentor-cursos-fijos li:hover { background: #000033; transform: translateY(-1px); }
+.mentor-cursos-fijos li span { display: grid; place-items: center; width: 18px; height: 18px; font-size: 11px; color: #1D1D1B; background: #fff; border-radius: 50%; }

@@ -1,0 +1,53 @@
+/* ======================================================================================================================
+   Estadísticas rediseñadas, con movimiento: tarjetas que entran una tras otra, barras que crecen, la línea que se dibuja y todo con transiciones.
+   Blanco, negro y azul marino. Va después de Estadisticas.css y lo ajusta.
+   ====================================================================================================================== */
+@keyframes es-sube { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes es-crece { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes es-dibuja { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes es-aparece { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes es-llena { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.es { max-width: 980px; gap: 1.1rem; }
+.es-kpis { gap: 0.8rem; }
+.es-kpis li { position: relative; overflow: hidden; padding: 1.1rem 1.15rem; background: linear-gradient(145deg, #1D1D1B 0%, #000033 140%); border-radius: 20px; box-shadow: 0 16px 28px -20px rgba(0, 0, 51, 0.8);
+  animation: es-sube 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s; }
+.es-kpis li::after { content: ''; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%); transition: transform 0.5s; }
+.es-kpis li:nth-child(2) { animation-delay: 0.07s; }
+.es-kpis li:nth-child(3) { animation-delay: 0.14s; }
+.es-kpis li:nth-child(4) { animation-delay: 0.21s; }
+.es-kpis li:hover { transform: translateY(-4px); box-shadow: 0 24px 34px -20px rgba(0, 0, 51, 0.9); }
+.es-kpis li:hover::after { transform: scale(1.6); }
+.es-kpi-valor { font-family: 'Sora', sans-serif; font-size: 30px; letter-spacing: -0.03em; }
+.es-kpi-valor small { color: #f5b301; }
+.es-kpi-nombre { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+
+.es-meses button { padding: 0.45rem 1.05rem; color: #1D1D1B; border-color: #c4c9dd; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s; }
+.es-meses button:hover { background: #eceef6; border-color: #1D1D1B; transform: translateY(-1px); }
+.es-meses button:active { color: #fff; background: #6b6f7b; border-color: #6b6f7b; transform: scale(0.96); }
+.es-meses button.activo { color: #fff; background: #1D1D1B; border-color: #1D1D1B; }
+
+.es-tarjeta { padding: 1.3rem 1.4rem; border-color: #dcdfe9; border-radius: 22px; animation: es-sube 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, border-color 0.3s; }
+.es-tarjeta:hover { transform: translateY(-3px); border-color: #b9bfd6; box-shadow: 0 22px 34px -26px rgba(0, 0, 51, 0.5); }
+.es-titulo { font-family: 'Sora', sans-serif; font-size: 18px; letter-spacing: -0.02em; color: #1D1D1B; }
+
+/* Las barras crecen desde abajo; la línea se dibuja de izquierda a derecha y sus puntos aparecen */
+.es-barra { fill: #000033; transform-box: fill-box; transform-origin: bottom; animation: es-crece 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; transition: fill 0.25s; }
+.es-barra:hover { fill: #5558c8; }
+.es-linea { stroke: #000033; animation: es-dibuja 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+.es-punto { fill: #fff; stroke: #000033; transform-box: fill-box; transform-origin: center; animation: es-aparece 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.1s backwards; transition: transform 0.2s; }
+.es-punto:hover { transform: scale(1.5); }
+.es-rejilla { stroke: #e7e9f1; stroke-dasharray: 3 4; }
+.es-tabla tbody tr { transition: background 0.2s; }
+.es-tabla tbody tr:hover { background: #f3f4f8; }
+
+.es-barra-avance { height: 14px; background: #eceef6; }
+.es-barra-avance span { background: linear-gradient(90deg, #000033, #5558c8); transform-origin: left; animation: es-llena 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+.es-avance-cab strong { font-family: 'Sora', sans-serif; color: #000033; }
+.es-boton { color: #1D1D1B; border-color: #c4c9dd; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s; }
+.es-boton:hover:not(:disabled) { background: #eceef6; border-color: #1D1D1B; transform: translateY(-1px); }
+.es-boton:active:not(:disabled) { color: #fff; background: #6b6f7b; border-color: #6b6f7b; }
+.es-boton.primario { color: #fff; background: #1D1D1B; border-color: #1D1D1B; }
+.es-boton.primario:hover:not(:disabled) { background: #000033; border-color: #000033; }
+.es-modal { border-radius: 22px; }
+@media (prefers-reduced-motion: reduce) { .es-kpis li, .es-tarjeta, .es-barra, .es-linea, .es-punto, .es-barra-avance span { animation: none; } .es-tarjeta:hover, .es-kpis li:hover { transform: none; } }

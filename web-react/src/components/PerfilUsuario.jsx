@@ -9,6 +9,8 @@ import { PerfilPublico } from './MentoresRanking';
 import { usePortadaUrl } from './fotoPerfil';
 import SeguidoresModal from './SeguidoresModal';
 import EtiquetaDisponible from './EtiquetaDisponible';
+import { NotaPildora } from './NotaEstudiante';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 const iniciales = (p) => [p.nombres, p.apellidos].filter(Boolean).map((x) => x.trim()[0]).join('').slice(0, 2).toUpperCase();
 
@@ -34,6 +36,7 @@ function BarraSeguir({ perfil, ocupado, onSeguir, onVerLista }) {
 // seguidores y botón de seguir, y debajo su descripción, intereses y, si es mentor, sus cursos, calificaciones e insignias.
 export default function PerfilUsuario({ idUsuario, onCerrar, onCambio }) {
   const { authFetch, usuario } = useAuth();
+  const vivo = useCambiosEnVivo(); // tiempo real: sube cuando alguien cambia estos datos
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -57,7 +60,7 @@ export default function PerfilUsuario({ idUsuario, onCerrar, onCambio }) {
     // Se pide después de montar; el estado se actualiza al llegar la respuesta.
     const temporizador = setTimeout(cargar, 0);
     return () => clearTimeout(temporizador);
-  }, [cargar]);
+  }, [cargar, vivo]);
 
   useEffect(() => {
     const escape = (e) => { if (e.key === 'Escape' && !lista) onCerrar(); };
@@ -110,7 +113,9 @@ export default function PerfilUsuario({ idUsuario, onCerrar, onCambio }) {
             {perfil && !perfil.idMentor && (
               <div className="cu">
                 <button type="button" className="cu-volver" onClick={onCerrar}>Volver</button>
-                {portada && <div className="cu-portada publica" style={{ backgroundImage: `url(${portada})` }} role="img" aria-label="Portada del perfil" />}
+                {portada
+                  ? <div className="cu-portada publica" style={{ backgroundImage: `url(${portada})` }} role="img" aria-label="Portada del perfil" />
+                  : <div className="cu-portada publica sin-imagen" aria-hidden="true" />}
                 <section className="cu-tarjeta cu-cabecera">
                   <Avatar idUsuario={perfil.idUsuario} iniciales={iniciales(perfil)} tamano={96} mostrarEstado />
                   <div className="cu-cabecera-texto">
@@ -133,7 +138,21 @@ export default function PerfilUsuario({ idUsuario, onCerrar, onCambio }) {
                     <ul className="cu-chips fijos">{perfil.intereses.map((i) => <li key={i}>{i}</li>)}</ul>
                   </section>
                 )}
-                {!perfil.descripcion && perfil.intereses.length === 0 && (
+                {perfil.notas?.length > 0 && (
+                  <section className="cu-tarjeta">
+                    <h3 className="cu-titulo-tarjeta">Cursos y notas</h3>
+                    <p className="cu-sub">Notas que sus mentores le pusieron y que {perfil.nombres} decidió mostrar.</p>
+                    <ul className="pn-lista">
+                      {perfil.notas.map((n, i) => (
+                        <li key={`${n.curso}-${n.fecha}-${i}`}>
+                          <span><strong>{n.curso}</strong><small>{new Date(`${n.fecha}T00:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
+                          <NotaPildora valor={n.nota} />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {!perfil.descripcion && perfil.intereses.length === 0 && !(perfil.notas?.length > 0) && (
                   <section className="cu-tarjeta"><p className="cu-sub">Todavía no completó su perfil.</p></section>
                 )}
               </div>

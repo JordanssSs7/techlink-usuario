@@ -6,6 +6,7 @@ import ReportarModal from './ReportarModal';
 import Reacciones from './Reacciones';
 import Avatar from './Avatar';
 import PerfilUsuario from './PerfilUsuario';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 const MAX_TITULO = 150;
 const MAX_CONTENIDO = 2000;
@@ -262,6 +263,7 @@ function EdicionConsulta({ consulta, onGuardar, onCancelar }) {
 // HU-17: una consulta con sus respuestas. La respuesta marcada como útil se muestra primero.
 function DetalleConsulta({ id, onVolver }) {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['foro']); // tiempo real: sube cuando alguien cambia estos datos
   const [consulta, setConsulta] = useState(null);
   const [error, setError] = useState('');
   const [texto, setTexto] = useState('');
@@ -285,7 +287,7 @@ function DetalleConsulta({ id, onVolver }) {
       } catch { /* sin reacciones: el foro funciona igual */ }
     })();
     return () => { activo = false; };
-  }, [authFetch, id, totalRespuestas]);
+  }, [authFetch, id, totalRespuestas, vivo]);
 
   async function reaccionar(tipoObjeto, idObjeto, reaccion) {
     try {
@@ -320,7 +322,7 @@ function DetalleConsulta({ id, onVolver }) {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, id]);
+  }, [authFetch, id, vivo]);
 
   // Publica una respuesta. padreId = null: respuesta principal a la consulta; si no, dentro del hilo de esa respuesta.
   // Devuelve true si se publicó (si la moderación no la dejó, LlamaLink avisa y devuelve false).
@@ -508,6 +510,7 @@ function DetalleConsulta({ id, onVolver }) {
 // responder las de otros. Lo que el administrador oculta (HU-54) no aparece aquí.
 export default function Foro({ consultaInicial = null }) {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['foro', 'mentor']); // tiempo real: sube cuando alguien cambia estos datos
   const [cursos, setCursos] = useState([]);
   const [cursoId, setCursoId] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -528,7 +531,7 @@ export default function Foro({ consultaInicial = null }) {
       } catch { /* sin guardados: el panel queda vacío */ }
     })();
     return () => { activo = false; };
-  }, [authFetch, version]);
+  }, [authFetch, version, vivo]);
 
   useEffect(() => {
     let activo = true;
@@ -561,7 +564,7 @@ export default function Foro({ consultaInicial = null }) {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, cursoId, aplicada, version]);
+  }, [authFetch, cursoId, aplicada, version, vivo]);
 
   if (abierta) {
     return <DetalleConsulta id={abierta} onVolver={() => { setAbierta(null); setVersion((v) => v + 1); }} />;

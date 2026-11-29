@@ -1,0 +1,275 @@
+/* ======================================================================================================================
+   «Mi perfil» del mentor y «Ser mentor» del estudiante, rediseñados: grandes títulos, franjas oscuras, tarjetas muy redondeadas y botones en círculo,
+   con negro, blanco y azul marino. Inspirado en una página de alquiler de autos (títulos enormes, tarjetas con el primero resaltado y una franja negra
+   con cuatro íconos).
+   ====================================================================================================================== */
+@keyframes pmv-sube { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Las cuatro indicaciones de cómo postular (franja oscura) ---------- */
+.pp { padding: 1.6rem 1.6rem 1.3rem; color: #fff; background: radial-gradient(90% 140% at 0% 0%, rgba(60, 70, 180, 0.35), transparent 60%), linear-gradient(135deg, #0a0a14 0%, #000033 100%); border-radius: 26px; font-family: 'DM Sans', system-ui, sans-serif; }
+.pp-titulo { margin: 0 0 1rem; font-family: 'Bricolage Grotesque', 'Sora', sans-serif; font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; letter-spacing: -0.035em; color: #fff; }
+.pp-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.pp-lista li { display: flex; flex-direction: column; gap: 0.45rem; padding: 1rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px;
+  animation: pmv-sube 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 80ms); transition: background 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s; }
+.pp-lista li:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.35); transform: translateY(-4px); }
+.pp-num { display: grid; place-items: center; width: 38px; height: 38px; font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 800; color: #fff; background: rgba(255, 255, 255, 0.14); border-radius: 50%; transition: background 0.3s, color 0.3s, transform 0.3s; }
+.pp-lista li:hover .pp-num { color: #000033; background: #fff; transform: rotate(-8deg) scale(1.08); }
+.pp-lista strong { font-size: 15.5px; line-height: 1.3; }
+.pp-lista p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+.pp-lista a { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.5); }
+.pp-importante { margin: 1rem 0 0; padding: 0.8rem 1rem; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.88); background: rgba(255, 255, 255, 0.07); border-left: 3px solid #f5b301; border-radius: 12px; }
+@media (max-width: 980px) { .pp-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pp-lista { grid-template-columns: 1fr; } }
+
+/* ======================================================================================================================
+   Mi perfil (mentor)
+   ====================================================================================================================== */
+.pmv { display: flex; flex-direction: column; gap: 1.2rem; max-width: 980px; color: #1D1D1B; font-family: 'DM Sans', system-ui, sans-serif; }
+.pmv * { box-sizing: border-box; }
+.pmv h2, .pmv h3, .pmv p, .pmv ul, .pmv ol { margin: 0; }
+
+/* Cabecera oscura con la foto, el nombre y tres cifras */
+.pmv-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.4rem; padding: 1.8rem 2rem; color: #fff;
+  background: radial-gradient(70% 130% at 100% 0%, rgba(60, 70, 180, 0.4), transparent 60%), linear-gradient(135deg, #0a0a14 0%, #000033 100%); border-radius: 30px; box-shadow: 0 26px 46px -32px rgba(0, 0, 51, 0.9); animation: pmv-sube 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pmv-hero-id { display: flex; align-items: center; gap: 1.2rem; min-width: 0; }
+.pmv-etiqueta { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.pmv-etiqueta::before { content: ''; width: 22px; height: 1.5px; background: currentColor; }
+.pmv-hero h2 { margin: 0.2rem 0 0.15rem; font-family: 'Bricolage Grotesque', 'Sora', sans-serif; font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+.pmv-hero-id p { font-size: 16px; color: rgba(255, 255, 255, 0.8); }
+.pmv-cifras { display: flex; gap: 0.7rem; padding: 0; list-style: none; }
+.pmv-cifras li { min-width: 96px; padding: 0.8rem 1rem; text-align: center; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; transition: background 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s; }
+.pmv-cifras li:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.4); transform: translateY(-3px); }
+.pmv-cifras b { display: block; font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+.pmv-cifras span { font-size: 12.5px; color: rgba(255, 255, 255, 0.75); }
+@media (max-width: 820px) { .pmv-hero { grid-template-columns: 1fr; } .pmv-cifras li { flex: 1; } }
+
+/* Secciones: tarjetas blancas muy redondeadas con un título grande */
+.pmv form { display: flex; flex-direction: column; gap: 1.2rem; }
+.pmv-seccion { padding: 1.6rem 1.7rem; background: #fff; border: 1px solid #dcdfe9; border-radius: 28px; box-shadow: 0 1px 2px rgba(0, 0, 51, 0.04); animation: pmv-sube 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pmv-titulo { margin: 0 0 0.25rem !important; font-family: 'Bricolage Grotesque', 'Sora', sans-serif; font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+.pmv-sub { margin: 0 0 1.1rem !important; font-size: 15px; line-height: 1.5; color: #5a6270; }
+
+/* Campos: el mismo tipo de letra del resto de la página (no monoespaciada) y un tamaño cómodo */
+.pmv .login-field { margin-bottom: 1.1rem; }
+.pmv .login-field label, .pmv .mentor-grupo legend, .pmv .pc-form label { font-family: 'DM Sans', sans-serif; font-size: 14.5px; font-weight: 700; letter-spacing: 0; color: #1D1D1B; }
+.pmv input[type='text'], .pmv select, .pmv textarea { font-family: 'DM Sans', sans-serif; font-size: 15px; color: #1D1D1B; }
+.pmv .login-field input { height: 50px; padding: 0 1.2rem; background: #f3f4f8; border: 1px solid transparent; border-radius: 999px; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.pmv .login-field input:hover { background: #eceef6; }
+.pmv .login-field input:focus { outline: none; background: #fff; border-color: #1D1D1B; box-shadow: 0 0 0 4px rgba(0, 0, 51, 0.08); }
+.pmv .login-hint, .pmv .login-error, .pmv .login-success { font-family: 'DM Sans', sans-serif; font-size: 14px; letter-spacing: 0; }
+.pmv .mentor-boton-chico { padding: 0.65rem 1.1rem; font-size: 14px; border-color: #c4c9dd; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s; }
+.pmv .mentor-boton-chico:hover { color: #fff; background: #1D1D1B; border-color: #1D1D1B; transform: translateY(-1px); }
+.pmv .mentor-boton-chico:active { background: #6b6f7b; border-color: #6b6f7b; }
+.pmv .mentor-etiquetas { gap: 0.5rem; margin-top: 0.75rem; }
+.pmv .mentor-etiqueta { padding: 0.35rem 0.4rem 0.35rem 0.95rem; font-size: 14px; font-weight: 600; background: #1D1D1B; transition: background 0.25s, transform 0.2s; }
+.pmv .mentor-etiqueta:hover { background: #000033; transform: translateY(-1px); }
+.pmv .mentor-etiqueta button { width: 22px; height: 22px; font-size: 13px; color: #1D1D1B; transition: background 0.2s, transform 0.2s; }
+.pmv .mentor-etiqueta button:hover { background: #e5484d; color: #fff; transform: rotate(90deg); }
+
+/* Tus cursos: tarjetas, la primera resaltada (como en la referencia) y todas con transición */
+.pmv-cursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.8rem; padding: 0; list-style: none; }
+.pmv-cursos li { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; min-height: 118px; padding: 1.1rem 1.2rem; font-size: 16px; font-weight: 700; line-height: 1.3; background: #fff; border: 1px solid #dcdfe9; border-radius: 22px;
+  animation: pmv-sube 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s; }
+.pmv-cursos li:first-child { background: #e8eaf8; border-color: #d3d7f0; }
+.pmv-cursos li:hover { color: #fff; background: #000033; border-color: #000033; transform: translateY(-4px); box-shadow: 0 20px 30px -22px rgba(0, 0, 51, 0.9); }
+.pmv-cursos .pmv-visto { align-self: flex-end; display: grid; place-items: center; width: 34px; height: 34px; font-size: 15px; color: #fff; background: #1D1D1B; border-radius: 50%; transition: background 0.3s, color 0.3s, transform 0.3s; }
+.pmv-cursos li:hover .pmv-visto { color: #000033; background: #fff; transform: rotate(-10deg) scale(1.1); }
+.pmv-vacio { padding: 1.4rem; text-align: center; font-size: 15px; color: #5a6270; background: #f3f4f8; border-radius: 18px; }
+
+/* Horarios */
+.pmv .mentor-horario { grid-template-columns: 1.4fr 1fr 1fr; gap: 0.6rem; margin-bottom: 0.8rem; padding: 0.9rem; background: #f6f7fb; border: 1px solid #e4e7f1; border-radius: 20px; transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s; }
+.pmv .mentor-horario:hover { border-color: #b9bfd6; box-shadow: 0 14px 24px -20px rgba(0, 0, 51, 0.6); transform: translateY(-2px); }
+.pmv .mentor-horario select, .pmv .selector-hora { height: 44px; padding: 0 0.9rem; font-size: 14.5px; background: #fff; border: 1px solid #d6dae8; border-radius: 999px; }
+.pmv .mentor-activo { font-size: 14px; font-weight: 600; }
+.pmv .mentor-hora12 { font-size: 14px; font-weight: 600; color: #5a6270; }
+.pmv .mentor-agregar { margin: 0.2rem 0 0.6rem; }
+
+/* Barra de guardado: queda pegada abajo y avisa si hay cambios */
+.pmv-guardar { position: sticky; bottom: 1rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.8rem 0.7rem 1.4rem; color: #fff; background: #1D1D1B; border-radius: 999px; box-shadow: 0 22px 36px -18px rgba(0, 0, 0, 0.7); }
+.pmv-guardar p { display: flex; align-items: center; gap: 0.6rem; font-size: 14.5px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.pmv-guardar p i { width: 9px; height: 9px; background: #16a34a; border-radius: 50%; }
+.pmv-guardar.cambios p i { background: #e5484d; animation: pmv-latir 2s ease-out infinite; }
+@keyframes pmv-latir { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); } }
+.pmv-guardar div { display: flex; gap: 0.5rem; }
+.pmv-guardar button { padding: 0.7rem 1.4rem; font: inherit; font-size: 14.5px; font-weight: 700; border-radius: 999px; cursor: pointer; transition: background 0.25s, color 0.25s, transform 0.2s, opacity 0.2s; }
+.pmv-guardar .cancelar { color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); }
+.pmv-guardar .cancelar:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.pmv-guardar .guardar { color: #1D1D1B; background: #fff; border: 1px solid #fff; }
+.pmv-guardar .guardar:hover:not(:disabled) { background: #e8eaf8; transform: translateY(-1px); }
+.pmv-guardar button:active:not(:disabled) { transform: scale(0.96); }
+.pmv-guardar button:disabled { opacity: 0.45; cursor: default; }
+
+/* «¿Quieres dictar otro curso?» con el mismo estilo */
+.pmv .pc { margin: 0; padding: 1.6rem 1.7rem; background: #fff; border-radius: 28px; font-family: 'DM Sans', system-ui, sans-serif; animation: pmv-sube 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pmv .pc-cab h3 { font-family: 'Bricolage Grotesque', 'Sora', sans-serif; font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; letter-spacing: -0.04em; }
+.pmv .pc-cab p { font-family: 'DM Sans', sans-serif; font-size: 15px; letter-spacing: 0; }
+.pmv .pc-form { display: flex; flex-direction: column; gap: 1rem; }
+.pmv .pc-form .mentor-curso { padding: 0.5rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; background: #fff; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s; }
+.pmv .pc-form .mentor-curso:hover { border-color: #000033; background: #f3f4f8; transform: translateY(-1px); }
+.pmv .pc-form .mentor-curso:active { background: #6b6f7b; color: #fff; }
+.pmv .pc-form .mentor-curso-activo { color: #fff; background: #1D1D1B; border-color: #1D1D1B; }
+.pmv .pc-form .mentor-curso-activo:hover { background: #000033; }
+
+@media (max-width: 640px) { .pmv-guardar { border-radius: 24px; flex-direction: column; align-items: stretch; } .pmv-guardar div { justify-content: flex-end; } .pmv-seccion, .pmv .pc { padding: 1.2rem; } }
+@media (prefers-reduced-motion: reduce) { .pmv-hero, .pmv-seccion, .pmv-cursos li, .pp-lista li, .pmv .pc, .pmv-guardar.cambios p i { animation: none; } }
+
+/* ======================================================================================================================
+   Ser mentor (estudiante)
+   ====================================================================================================================== */
+.pmv-ser { max-width: 980px; font-family: 'DM Sans', system-ui, sans-serif; }
+.pmv-ser .cu-hero-insignia { position: relative; overflow: hidden; padding: 1.9rem 2rem; color: #fff; border: 0; border-radius: 30px;
+  background: radial-gradient(70% 130% at 100% 0%, rgba(60, 70, 180, 0.4), transparent 60%), linear-gradient(135deg, #0a0a14 0%, #000033 100%); box-shadow: 0 26px 46px -32px rgba(0, 0, 51, 0.9); animation: pmv-sube 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pmv-ser .cu-hero-insignia .cu-titulo-tarjeta { font-family: 'Bricolage Grotesque', 'Sora', sans-serif; font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; color: #fff; }
+.pmv-ser .cu-hero-insignia .cu-ayuda { font-size: 16px; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+.pmv-ser .cu-tarjeta { border: 1px solid #dcdfe9; border-radius: 28px; padding: 1.6rem 1.7rem; animation: pmv-sube 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pmv-ser form.cu-tarjeta { display: flex; flex-direction: column; gap: 1.1rem; }
+.pmv-ser .cu-titulo-tarjeta { font-family: 'Bricolage Grotesque', 'Sora', sans-serif; font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; letter-spacing: -0.04em; }
+.pmv-ser .cu-ayuda, .pmv-ser .cu-sub { font-size: 15px; line-height: 1.55; }
+.pmv-ser .mentor-grupo legend, .pmv-ser label { font-family: 'DM Sans', sans-serif; font-size: 14.5px; font-weight: 700; letter-spacing: 0; }
+.pmv-ser .mentor-curso { padding: 0.5rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; background: #fff; transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s; }
+.pmv-ser .mentor-curso:hover { border-color: #000033; background: #f3f4f8; transform: translateY(-1px); }
+.pmv-ser .mentor-curso:active { background: #6b6f7b; color: #fff; }
+.pmv-ser .mentor-curso-activo { color: #fff; background: #1D1D1B; border-color: #1D1D1B; }
+.pmv-ser .cu-zona { border-radius: 20px; transition: border-color 0.25s, background 0.25s, transform 0.2s; }
+.pmv-ser .cu-zona:hover { border-color: #000033; background: #f3f4f8; transform: translateY(-1px); }
+.pmv-ser .cu-boton { transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s; }
+.pmv-ser .cu-boton.primario { background: #1D1D1B; border-color: #1D1D1B; }
+.pmv-ser .cu-boton.primario:hover:not(:disabled) { background: #000033; border-color: #000033; transform: translateY(-2px); box-shadow: 0 14px 22px -14px rgba(0, 0, 51, 0.8); }
+.pmv-ser .cu-boton.primario:active:not(:disabled) { background: #6b6f7b; border-color: #6b6f7b; transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .pmv-ser .cu-hero-insignia, .pmv-ser .cu-tarjeta { animation: none; } }
+
+/* Versión compacta de las indicaciones: más baja y sin tanto relleno */
+.pp.compacto { padding: 1.1rem 1.2rem; border-radius: 22px; }
+.pp.compacto .pp-titulo { margin-bottom: 0.7rem; font-size: 20px; }
+.pp.compacto .pp-lista { gap: 0.55rem; }
+.pp.compacto .pp-lista li { gap: 0.3rem; padding: 0.75rem 0.8rem; border-radius: 14px; }
+.pp.compacto .pp-num { width: 30px; height: 30px; font-size: 14px; }
+.pp.compacto .pp-lista strong { font-size: 14px; }
+.pp.compacto .pp-lista p { font-size: 13px; line-height: 1.45; }
+.pp.compacto .pp-importante { margin-top: 0.7rem; padding: 0.6rem 0.8rem; font-size: 13px; }
+
+/* ======================================================================================================================
+   VERSIÓN SOBRIA: se baja el volumen del rediseño anterior. Fondos claros, bordes finos, títulos más livianos, mucho aire y movimientos
+   suaves. El azul marino queda solo en detalles (texto, línea, aro). Este bloque va al final y ajusta todo lo anterior.
+   ====================================================================================================================== */
+.pmv, .pmv-ser, .pp, .pc { --e-tinta: #1f2430; --e-gris: #6a707d; --e-linea: #e3e5ec; --e-fondo: #f7f8fb; --e-azul: #1b2a4e; }
+
+/* --- Títulos: más livianos y más pequeños --- */
+.pmv-titulo, .pmv .pc-cab h3, .pmv-ser .cu-titulo-tarjeta { font-family: 'Sora', 'DM Sans', sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; color: var(--e-tinta); }
+.pmv-sub, .pmv .pc-cab p, .pmv-ser .cu-ayuda { font-size: 14.5px; line-height: 1.6; color: var(--e-gris); }
+.pmv-etiqueta, .pc-etiqueta { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: var(--e-gris) !important; }
+
+/* --- Cabecera: clara, con una línea fina; sin degradados ni sombras fuertes --- */
+.pmv { gap: 1rem; }
+.pmv-hero, .pmv-ser .cu-hero-insignia { color: var(--e-tinta); background: #fff; border: 1px solid var(--e-linea); border-radius: 22px; box-shadow: none; }
+.pmv-hero { padding: 1.6rem 1.8rem; }
+.pmv-hero h2 { margin: 0.25rem 0 0.2rem; font-family: 'Sora', 'DM Sans', sans-serif; font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; letter-spacing: -0.025em; color: var(--e-tinta); }
+.pmv-hero-id p { font-size: 15px; color: var(--e-gris); }
+.pmv-etiqueta { color: var(--e-gris); }
+.pmv-cifras { gap: 0; }
+.pmv-cifras li { min-width: 92px; padding: 0.2rem 1.2rem; text-align: left; background: none; border: 0; border-left: 1px solid var(--e-linea); border-radius: 0; }
+.pmv-cifras li:hover { background: none; border-color: var(--e-azul); transform: none; }
+.pmv-cifras b { font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 600; color: var(--e-azul); }
+.pmv-cifras span { font-size: 13px; color: var(--e-gris); }
+.pmv-ser .cu-hero-insignia .cu-titulo-tarjeta { font-family: 'Sora', 'DM Sans', sans-serif; font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; letter-spacing: -0.025em; color: var(--e-tinta); }
+.pmv-ser .cu-hero-insignia .cu-ayuda { font-size: 15px; color: var(--e-gris); }
+
+/* --- Secciones: blancas, borde fino, sin sombra, y sin entrada llamativa --- */
+.pmv-seccion, .pmv .pc, .pmv-ser .cu-tarjeta { padding: 1.6rem 1.8rem; background: #fff; border: 1px solid var(--e-linea); border-radius: 22px; box-shadow: none; }
+.pmv-hero, .pmv-seccion, .pmv-cursos li, .pp-lista li, .pmv .pc, .pmv-ser .cu-hero-insignia, .pmv-ser .cu-tarjeta { animation-duration: 0.45s; }
+.pmv-sub { margin-bottom: 1.2rem !important; }
+
+/* --- Campos más discretos --- */
+.pmv .login-field label, .pmv .mentor-grupo legend, .pmv .pc-form label, .pmv-ser label, .sc legend { font-size: 14px; font-weight: 600; color: var(--e-tinta); }
+.pmv .login-field input { height: 46px; background: #fff; border: 1px solid var(--e-linea); }
+.pmv .login-field input:hover { background: #fff; border-color: #c9ccd8; }
+.pmv .login-field input:focus { border-color: var(--e-azul); box-shadow: 0 0 0 3px rgba(27, 42, 78, 0.08); }
+.pmv .mentor-boton-chico { padding: 0.55rem 1rem; font-size: 13.5px; color: var(--e-tinta); border-color: var(--e-linea); }
+.pmv .mentor-boton-chico:hover { color: var(--e-azul); background: var(--e-fondo); border-color: var(--e-azul); transform: none; }
+.pmv .mentor-boton-chico:active { background: #eceef4; }
+.pmv .mentor-etiqueta { padding: 0.3rem 0.35rem 0.3rem 0.85rem; font-size: 13.5px; font-weight: 500; color: var(--e-azul); background: #eef0f7; border: 1px solid #dde1ee; }
+.pmv .mentor-etiqueta:hover { background: #e6e9f4; transform: none; }
+.pmv .mentor-etiqueta button { width: 20px; height: 20px; color: var(--e-gris); background: #fff; border: 1px solid #dde1ee; }
+.pmv .mentor-etiqueta button:hover { color: #fff; background: var(--e-azul); transform: none; }
+
+/* --- Tus cursos: tarjetas claras; al pasar el mouse solo cambia el borde --- */
+.pmv-cursos { gap: 0.7rem; }
+.pmv-cursos li { min-height: 92px; padding: 1rem 1.1rem; font-size: 15px; font-weight: 600; color: var(--e-tinta); background: #fff; border: 1px solid var(--e-linea); border-radius: 16px; }
+.pmv-cursos li:first-child { background: #fff; border-color: var(--e-linea); }
+.pmv-cursos li:hover { color: var(--e-tinta); background: var(--e-fondo); border-color: var(--e-azul); transform: none; box-shadow: none; }
+.pmv-cursos .pmv-visto { width: 26px; height: 26px; font-size: 12px; color: var(--e-azul); background: #eef0f7; border: 1px solid #dde1ee; }
+.pmv-cursos li:hover .pmv-visto { color: #fff; background: var(--e-azul); transform: none; }
+.pmv-vacio { background: var(--e-fondo); border-radius: 14px; }
+
+/* --- Horarios --- */
+.pmv .mentor-horario { background: var(--e-fondo); border: 1px solid var(--e-linea); border-radius: 16px; }
+.pmv .mentor-horario:hover { border-color: #c9ccd8; box-shadow: none; transform: none; }
+.pmv .mentor-horario select, .pmv .selector-hora { height: 42px; border-color: var(--e-linea); }
+
+/* --- Barra de guardado: clara y discreta, ya no una píldora negra --- */
+.pmv-guardar { padding: 0.6rem 0.7rem 0.6rem 1.3rem; color: var(--e-tinta); background: rgba(255, 255, 255, 0.96); border: 1px solid var(--e-linea); box-shadow: 0 10px 30px -18px rgba(27, 36, 64, 0.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pmv-guardar p { font-size: 14px; font-weight: 500; color: var(--e-gris); }
+.pmv-guardar p i { background: #5aa97a; }
+.pmv-guardar.cambios p { color: var(--e-tinta); }
+.pmv-guardar.cambios p i { background: #d9825b; animation: none; }
+.pmv-guardar button { padding: 0.6rem 1.25rem; font-size: 14px; font-weight: 600; }
+.pmv-guardar .cancelar { color: var(--e-tinta); background: transparent; border: 1px solid var(--e-linea); }
+.pmv-guardar .cancelar:hover:not(:disabled) { background: var(--e-fondo); }
+.pmv-guardar .guardar { color: #fff; background: var(--e-azul); border: 1px solid var(--e-azul); }
+.pmv-guardar .guardar:hover:not(:disabled) { background: #14203d; transform: none; }
+
+/* --- Indicaciones de cómo postular: claras, con números en contorno --- */
+.pp { color: var(--e-tinta); background: var(--e-fondo); border: 1px solid var(--e-linea); border-radius: 18px; padding: 1.3rem 1.4rem; }
+.pp-titulo { margin-bottom: 0.9rem; font-family: 'Sora', 'DM Sans', sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--e-tinta); }
+.pp-lista { gap: 0.6rem; }
+.pp-lista li { padding: 0.9rem 1rem; color: var(--e-tinta); background: #fff; border: 1px solid var(--e-linea); border-radius: 14px; }
+.pp-lista li:hover { background: #fff; border-color: var(--e-azul); transform: none; }
+.pp-num { width: 28px; height: 28px; font-size: 13px; font-weight: 600; color: var(--e-azul); background: #fff; border: 1px solid var(--e-azul); }
+.pp-lista li:hover .pp-num { color: #fff; background: var(--e-azul); transform: none; }
+.pp-lista strong { font-size: 14.5px; font-weight: 600; }
+.pp-lista p { font-size: 13.5px; color: var(--e-gris); }
+.pp-lista a { color: var(--e-azul); text-decoration-color: rgba(27, 42, 78, 0.35); }
+.pp-importante { margin-top: 0.9rem; padding: 0.7rem 0.9rem; font-size: 13.5px; color: var(--e-tinta); background: #fff; border: 1px solid var(--e-linea); border-left: 3px solid #cfa65a; border-radius: 12px; }
+.pp.compacto { padding: 1.1rem 1.2rem; }
+.pp.compacto .pp-titulo { font-size: 16px; }
+.pp.compacto .pp-lista li { padding: 0.75rem 0.85rem; }
+
+/* --- Selector de cursos --- */
+.sc-buscar { background: #fff; border: 1px solid var(--e-linea); }
+.sc-buscar:focus-within { border-color: var(--e-azul); box-shadow: 0 0 0 3px rgba(27, 42, 78, 0.08); }
+.sc-elegidos li { font-size: 13px; font-weight: 500; color: var(--e-azul); background: #eef0f7; border: 1px solid #dde1ee; }
+.sc-elegidos button { color: var(--e-gris); background: #fff; border: 1px solid #dde1ee; }
+.sc-elegidos button:hover { color: #fff; background: var(--e-azul); transform: none; }
+.sc-lista { background: #fff; border-color: var(--e-linea); border-radius: 16px; }
+.sc-lista button { font-size: 14px; font-weight: 500; border-radius: 10px; }
+.sc-lista button:hover { background: var(--e-fondo); transform: none; }
+.sc-lista button.marcado { color: var(--e-azul); background: #eef0f7; }
+.sc-lista button i { width: 22px; height: 22px; font-size: 13px; font-weight: 600; color: var(--e-gris); border-color: var(--e-linea); }
+.sc-lista button.marcado i { color: #fff; background: var(--e-azul); border-color: var(--e-azul); }
+.sc-lista button:hover i { transform: none; }
+.sc-pie { font-size: 12.5px; }
+
+/* --- Postular a otro curso: botones y zonas más tranquilos --- */
+.pc-boton { font-weight: 600; background: var(--e-azul); border-color: var(--e-azul); }
+.pc-boton:hover:not(:disabled) { background: #14203d; border-color: #14203d; transform: none; box-shadow: none; }
+.pc-boton:active:not(:disabled) { background: #0e1830; transform: none; }
+.pc-boton.claro { color: var(--e-tinta); background: #fff; border-color: var(--e-linea); }
+.pc-boton.claro:hover:not(:disabled) { color: var(--e-azul); background: var(--e-fondo); border-color: var(--e-azul); }
+.pc-boton.grande span { color: var(--e-azul); }
+.pc-boton.grande:hover span { transform: translateX(3px); }
+.pc-archivo { border-color: #cfd3e0; border-radius: 14px; }
+.pc-archivo:hover { border-color: var(--e-azul); background: var(--e-fondo); transform: none; }
+.pc-aviso { color: var(--e-tinta); background: var(--e-fondo); border: 1px solid var(--e-linea); font-weight: 500; }
+.pc-aviso.ok { color: #2f6b4a; background: #f1f8f4; border-color: #d5e8dc; }
+.pc-aviso.mal { color: #9a3b3b; background: #fbf3f3; border-color: #efd7d7; }
+
+/* --- «Ser mentor» (estudiante) --- */
+.pmv-ser .cu-tarjeta { border-radius: 22px; }
+.pmv-ser .mentor-curso { font-size: 13.5px; font-weight: 500; border-color: var(--e-linea); }
+.pmv-ser .mentor-curso:hover { background: var(--e-fondo); border-color: var(--e-azul); transform: none; }
+.pmv-ser .mentor-curso-activo { color: var(--e-azul); background: #eef0f7; border-color: #dde1ee; }
+.pmv-ser .cu-zona { border-radius: 14px; }
+.pmv-ser .cu-zona:hover { border-color: var(--e-azul); background: var(--e-fondo); transform: none; }
+.pmv-ser .cu-boton.primario { background: var(--e-azul); border-color: var(--e-azul); }
+.pmv-ser .cu-boton.primario:hover:not(:disabled) { background: #14203d; border-color: #14203d; transform: none; box-shadow: none; }
+.pmv-ser .cu-boton.primario:active:not(:disabled) { background: #0e1830; transform: none; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './PortalEstudiante.css';
 import './PortalMentor.css';
+import './Adaptacion.css';
 import { useAuth } from '../auth/authContext';
 import PerfilMentor from './PerfilMentor';
 import MisSesiones from './MisSesiones';
@@ -10,6 +11,8 @@ import Foro from './Foro';
 import Charlas from './Charlas';
 import { tomarSalaPendiente } from '../enlaceSala';
 import PerfilDesdeAviso from './PerfilDesdeAviso';
+import CalificacionObligatoria from './CalificacionObligatoria';
+import PanelNotificaciones from './PanelNotificaciones';
 import Calendario from './Calendario';
 import MetasMentor from './MetasMentor';
 import CentroAyuda from './CentroAyuda';
@@ -43,7 +46,7 @@ const ENCABEZADOS = {
   sesiones: ['Mentorías', 'Mis sesiones', 'Revisa tus sesiones con los estudiantes, entra a la sala virtual y deja notas con los acuerdos y tareas pendientes.'],
   charlas: ['Comunidad', 'Charlas virtuales', 'Charlas que da el equipo de TechLink con invitados. Inscríbete para entrar a la sala y levanta la mano si quieres preguntar.'],
   calendario: ['Tu agenda', 'Calendario', 'Tus sesiones con los estudiantes, por semana o por día. Elige una para ver su detalle.'],
-  metas: ['Seguimiento', 'Metas de mis estudiantes', 'Acuerda metas semanales con tus estudiantes y mira cuáles van cumpliendo entre una sesión y otra.'],
+  metas: ['Seguimiento', 'Metas de mis estudiantes', 'Deja una tarea o meta a cada estudiante para antes de la siguiente sesión. Ellos la cumplen y la marcan, y aquí ves cuáles van cumpliendo y cuáles están atrasadas.'],
   estadisticas: ['Tu desempeño', 'Estadísticas', 'Tus sesiones, horas y calificación mes a mes, y tu constancia de mentoría en PDF.'],
   notificaciones: ['Tus avisos', 'Notificaciones', 'Confirmaciones, cambios de tus sesiones, recordatorios y anuncios. En Preferencias eliges qué recibir.'],
   foro: ['Comunidad', 'Foro de consultas', 'Publica tus propias preguntas con «Nueva consulta» y responde las de los estudiantes y otros mentores: entre todos aprendemos más.'],
@@ -84,6 +87,7 @@ export default function PortalMentor() {
     return () => window.removeEventListener('techlink:ir', ir);
   }, []);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [panelAbierto, setPanelAbierto] = useState(false); // el panel de avisos que abre la campana
   const { pendientes, poner: ponerPendientes } = useNotificacionesPendientes();
 
   const primerNombre = (usuario.nombres || '').split(' ')[0];
@@ -137,7 +141,7 @@ export default function PortalMentor() {
             <button
               key={s.id}
               type="button"
-              className={`pt-enlace${seccion === s.id ? ' activo' : ''}`}
+              className={`pt-enlace${seccion === s.id ? ' activo' : ''}${s.id === 'notificaciones' ? ' pt-solo-movil' : ''}`}
               aria-current={seccion === s.id ? 'page' : undefined}
               onClick={() => irA(s.id)}
             >
@@ -173,12 +177,28 @@ export default function PortalMentor() {
       <div className="pt-zona">
         <div className="pt-fila">
           <div className="pt-principal">
+            {/* Barra superior (solo en pantallas anchas): avisos y acceso a la cuenta, igual que en el portal del estudiante */}
+            <div className="pt-barra">
+              <button type="button" className="pt-campana" onClick={() => setPanelAbierto((v) => !v)} aria-expanded={panelAbierto}
+                aria-label={pendientes > 0 ? `Notificaciones, ${pendientes} sin leer` : 'Notificaciones'}>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...trazo}>
+                  <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9" /><path d="M10 20a2 2 0 0 0 4 0" />
+                </svg>
+                {pendientes > 0 && <span className="pt-campana-punto" aria-hidden="true">{pendientes > 9 ? '9+' : pendientes}</span>}
+              </button>
+              <button type="button" className="pt-perfil" onClick={() => irA('cuenta')} aria-label="Mis datos">
+                <Avatar idUsuario={fotoPropia.idUsuario} tieneFoto={fotoPropia.tieneFoto} version={fotoPropia.version} iniciales={iniciales} tamano={34} />
+                <span>{primerNombre}</span>
+              </button>
+              <PanelNotificaciones abierto={panelAbierto} onCerrar={() => setPanelAbierto(false)} onCambio={ponerPendientes}
+                onPreferencias={() => { setPanelAbierto(false); irA('notificaciones'); }} />
+            </div>
             <div className="pt-cuerpo">
-              {seccion === 'inicio' && <InicioMentor key="inicio" nombre={primerNombre} pendientes={pendientes} irA={irA} />}
+              {seccion === 'inicio' && <InicioMentor key="inicio" nombre={primerNombre} irA={irA} />}
               {encabezado && (
                 <section key={seccion} className="pt-seccion">
                   <p className="pt-eyebrow">{encabezado[0]}</p>
-                  <h1>{encabezado[1]}</h1>
+                  <h1>{encabezado[1].split(' ').slice(0, -1).join(' ')}{encabezado[1].includes(' ') ? ' ' : ''}<span>{encabezado[1].split(' ').slice(-1)[0]}</span></h1>
                   <p className="pt-intro">{encabezado[2]}</p>
                   {seccion === 'sesiones' && (
                     <>
@@ -202,6 +222,8 @@ export default function PortalMentor() {
         </div>
       </div>
 
+      {/* Al terminar cada sesión, el mentor tiene que calificar al estudiante */}
+      <CalificacionObligatoria seccion={seccion} onCalificada={() => setVersionSesiones((v) => v + 1)} />
       <PerfilDesdeAviso />
       <AsistenteChat contexto={seccion} rol="MENTOR" />
     </div>
