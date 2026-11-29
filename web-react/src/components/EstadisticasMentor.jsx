@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import './Estadisticas.css';
+import './EstadisticasNuevo.css';
 import { useAuth } from '../auth/authContext';
 import Cargando from './Cargando';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 const OPCIONES_MESES = [6, 12, 24];
 
@@ -230,6 +232,7 @@ function Constancia() {
 // y HU-27: su constancia de horas.
 export default function EstadisticasMentor() {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['sesiones', 'mentor']); // tiempo real: sube cuando alguien cambia estos datos
   const [mesesPedidos, setMesesPedidos] = useState(12);
   const [respuesta, setRespuesta] = useState(null);
   const [error, setError] = useState('');
@@ -249,7 +252,7 @@ export default function EstadisticasMentor() {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, mesesPedidos]);
+  }, [authFetch, mesesPedidos, vivo]);
 
   const datos = respuesta?.meses === mesesPedidos ? respuesta.datos : null;
   const resumen = datos?.resumen;

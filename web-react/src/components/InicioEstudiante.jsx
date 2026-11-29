@@ -1,9 +1,11 @@
+import Escalera from './Escalera';
 import { useEffect, useState } from 'react';
 import './Inicio.css';
 import { useAuth } from '../auth/authContext';
 import Avatar from './Avatar';
 import EstrellasNota from './EstrellasNota';
 import EtiquetaDisponible from './EtiquetaDisponible';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -159,27 +161,12 @@ const IconoCalendario = () => <svg {...trazo}><rect x="3" y="5" width="18" heigh
 const IconoBarras = () => <svg {...trazo}><path d="M6 20v-7M12 20V5M18 20v-10" /></svg>;
 const IconoEstrella = () => <svg {...trazo}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>;
 
-// Bloques que suben como escalera: "avanza". Se arman con cuadros, como el logo, sin ilustraciones.
-const ESCALON = [1, 2, 2, 3, 4, 4, 5];
-function Escalera() {
-  return (
-    <div className="in-escalera" aria-hidden="true">
-      {ESCALON.map((alto, c) => (
-        <div key={c} className="in-col">
-          {Array.from({ length: alto }, (_, f) => (
-            <i key={f} style={{ '--d': `${c * 70 + f * 40}ms` }} className={f === alto - 1 && c === ESCALON.length - 1 ? 'cima' : ''} />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // Inicio del estudiante: lo que necesita ver al entrar, sin saturar. Una acción principal (la próxima sesión o buscar mentor),
 // su semana en un vistazo, unos mentores para explorar y sus últimos avisos. Se mueve con suavidad: los bloques entran uno tras
 // otro, los números suben, las barras crecen y la cuenta regresiva de la sesión se actualiza sola.
 export default function InicioEstudiante({ primerNombre, irA }) {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(); // tiempo real: sube cuando alguien cambia estos datos
   const ahora = useAhora();
   const [sesiones, setSesiones] = useState(null);
   const [metas, setMetas] = useState(null);
@@ -202,7 +189,7 @@ export default function InicioEstudiante({ primerNombre, irA }) {
     pedir(authFetch, '/api/charlas/mias').then((d) => activo && setCharlas(d.filter((c) => c.vigente))).catch(() => {});
     pedir(authFetch, '/api/evolucion?agrupar=semana&periodos=8').then((d) => activo && setEvolucion(d)).catch(() => {});
     return () => { activo = false; };
-  }, [authFetch]);
+  }, [authFetch, vivo]);
 
   const proximas = Array.isArray(sesiones)
     ? sesiones.map((s) => ({ ...s, inicio: aFecha(s.fecha, s.horaInicio), fin: aFecha(s.fecha, s.horaFin) }))

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import './Charlas.css';
 import { useAuth } from '../auth/authContext';
 import Cargando from './Cargando';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 // HU-08: la sala virtual (con el resaltado de código y el fondo virtual) se baja solo cuando alguien la abre.
 const Sala = lazy(() => import('./sala/Sala'));
@@ -93,6 +94,7 @@ function TarjetaCharla({ charla, onInscribir, onAnular, onEntrar }) {
 // HU-25: inscribirse a una charla vigente y ver "Mis charlas".
 export default function Charlas({ salaInicial = null }) {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['charlas']); // tiempo real: sube cuando alguien cambia estos datos
   const [pestana, setPestana] = useState('recomendadas');
   const [recomendadas, setRecomendadas] = useState(null);
   const [mias, setMias] = useState(null);
@@ -123,7 +125,7 @@ export default function Charlas({ salaInicial = null }) {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, version]);
+  }, [authFetch, version, vivo]);
 
   useEffect(() => {
     if (!aviso) return undefined;

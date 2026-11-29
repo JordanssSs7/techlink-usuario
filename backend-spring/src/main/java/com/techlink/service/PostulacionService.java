@@ -3,10 +3,14 @@ package com.techlink.service;
 import com.techlink.dto.PostulacionResponse;
 import com.techlink.exception.DatosInvalidosException;
 import com.techlink.exception.ReglaNegocioException;
+import com.techlink.model.Curso;
 import com.techlink.model.Estudiante;
+import com.techlink.model.Mentor;
 import com.techlink.model.Postulacion;
 import com.techlink.model.PostulacionArchivo;
+import com.techlink.repository.CursoRepository;
 import com.techlink.repository.EstudianteRepository;
+import com.techlink.repository.MentorRepository;
 import com.techlink.repository.PostulacionArchivoRepository;
 import com.techlink.repository.PostulacionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -36,6 +42,15 @@ public class PostulacionService {
     private final PostulacionArchivoRepository archivoRepository;
     private final ApplicationEventPublisher eventos;
     private final int cicloMinimo;
+    private CursoRepository cursoRepository;
+    private MentorRepository mentorRepository;
+
+    // Para validar los cursos de la postulación y los que el mentor ya tiene. Opcional para que las pruebas armen el servicio a mano.
+    @Autowired(required = false)
+    void setCursos(CursoRepository cursoRepository, MentorRepository mentorRepository) {
+        this.cursoRepository = cursoRepository;
+        this.mentorRepository = mentorRepository;
+    }
 
     @Autowired
     public PostulacionService(EstudianteRepository estudianteRepository,
@@ -59,15 +74,26 @@ public class PostulacionService {
 
         String motivoNoPuede = motivoQueImpide(estudiante, ultima.orElse(null));
         if (ultima.isEmpty()) {
-            return new PostulacionResponse("NINGUNA", null, null, null, null, motivoNoPuede == null, motivoNoPuede);
+            return new PostulacionResponse("NINGUNA", null, null, null, null, motivoNoPuede == null, motivoNoPuede, List.of());
         }
         Postulacion p = ultima.get();
         return new PostulacionResponse(p.getEstado().name(), p.getId(), p.getNombreArchivo(), p.getFechaEnvio(),
-                p.getMotivoRevision(), motivoNoPuede == null, motivoNoPuede);
+                p.getMotivoRevision(), motivoNoPuede == null, motivoNoPuede, nombresDeCursos(p));
     }
 
+    private static List<String> nombresDeCursos(Postulacion p) {
+        return p.getCursos().stream().map(Curso::getNombre).sorted().toList();
+    }
+
+    // La postulación inicial a mentor, sin elegir cursos (se mantiene por compatibilidad).
     @Transactional
     public PostulacionResponse postular(Integer usuarioId, MultipartFile archivo, String comentario) {
+        return postular(usuarioId, archivo, comentario, null);
+    }
+
+    // La postulación inicial a mentor: el estudiante dice para qué cursos postula (opcional) y adjunta la captura de sus notas.
+    @Transactional
+    public PostulacionResponse postular(Integer usuarioId, MultipartFile archivo, String comentario, List<Integer> cursoIds) {
         Estudiante estudiante = buscarEstudiante(usuarioId);
         Postulacion ultima = postulacionRepository
                 .findFirstByEstudianteIdOrderByFechaEnvioDescIdDesc(estudiante.getId()).orElse(null);
@@ -77,6 +103,70 @@ public class PostulacionService {
             throw new ReglaNegocioException(HttpStatus.CONFLICT, motivo);
         }
 
+        Set<Curso> cursos = resolverCursos(cursoIds, null);
+        guardar(estudiante, archivo, comentario, cursos);
+        return estado(usuarioId);
+    }
+
+    // Qué ve el mentor sobre sus postulaciones para dictar otros cursos: la última y si puede enviar otra.
+    @Transactional(readOnly = true)
+    public PostulacionResponse estadoDeMentor(Integer usuarioId) {
+        Estudiante estudiante = buscarEstudiante(usuarioId);
+        Optional<Postulacion> ultima = postulacionRepository.findFirstByEstudianteIdOrderByFechaEnvioDescIdDesc(estudiante.getId());
+        boolean enRevision = ultima.isPresent() && ultima.get().getEstado() == Postulacion.Estado.EN_REVISION;
+        String mensaje = enRevision ? "Ya tienes una postulación en revisión." : null;
+        if (ultima.isEmpty()) {
+            return new PostulacionResponse("NINGUNA", null, null, null, null, true, null, List.of());
+        }
+        Postulacion p = ultima.get();
+        return new PostulacionResponse(p.getEstado().name(), p.getId(), p.getNombreArchivo(), p.getFechaEnvio(), p.getMotivoRevision(),
+                !enRevision, mensaje, nombresDeCursos(p));
+    }
+
+    // Un mentor que ya lo es postula para dictar otro curso, con la captura de sus notas de ese curso. Si el administrador la rechaza,
+    // sigue siendo mentor de los demás cursos.
+    @Transactional
+    public PostulacionResponse postularCursos(Integer usuarioId, MultipartFile archivo, String comentario, List<Integer> cursoIds) {
+        Estudiante estudiante = buscarEstudiante(usuarioId);
+        Postulacion ultima = postulacionRepository.findFirstByEstudianteIdOrderByFechaEnvioDescIdDesc(estudiante.getId()).orElse(null);
+        if (ultima != null && ultima.getEstado() == Postulacion.Estado.EN_REVISION) {
+            throw new ReglaNegocioException(HttpStatus.CONFLICT, "Ya tienes una postulación en revisión.");
+        }
+        if (cursoIds == null || cursoIds.isEmpty()) {
+            throw new DatosInvalidosException("cursoIds", "Elige al menos un curso para postular.");
+        }
+        Set<Curso> cursos = resolverCursos(cursoIds, usuarioId);
+        guardar(estudiante, archivo, comentario, cursos);
+        return estadoDeMentor(usuarioId);
+    }
+
+    // Los cursos pedidos deben existir y estar activos; si quien postula ya es mentor, no puede pedir uno que ya dicta.
+    private Set<Curso> resolverCursos(List<Integer> ids, Integer mentorUsuarioId) {
+        if (ids == null || ids.isEmpty() || cursoRepository == null) {
+            return Set.of();
+        }
+        Set<Integer> unicos = new LinkedHashSet<>(ids);
+        Set<Curso> encontrados = new LinkedHashSet<>();
+        for (Curso c : cursoRepository.findAllById(unicos)) {
+            if (Boolean.TRUE.equals(c.getActivo())) {
+                encontrados.add(c);
+            }
+        }
+        if (encontrados.size() != unicos.size()) {
+            throw new DatosInvalidosException("cursoIds", "Algún curso no existe o no está disponible.");
+        }
+        if (mentorUsuarioId != null && mentorRepository != null) {
+            Set<Integer> propios = mentorRepository.findByUsuarioId(mentorUsuarioId).map(Mentor::getCursos).orElse(Set.of()).stream()
+                    .map(Curso::getId).collect(java.util.stream.Collectors.toSet());
+            if (encontrados.stream().anyMatch(c -> propios.contains(c.getId()))) {
+                throw new DatosInvalidosException("cursoIds", "Ya dictas alguno de esos cursos. Elige solo cursos nuevos.");
+            }
+        }
+        return encontrados;
+    }
+
+    // Guarda la postulación con su comprobante y los cursos pedidos, y avisa que se recibió.
+    private void guardar(Estudiante estudiante, MultipartFile archivo, String comentario, Set<Curso> cursos) {
         String texto = comentario == null ? "" : comentario.trim();
         if (texto.length() > MAX_COMENTARIO) {
             throw new DatosInvalidosException("comentario", "El comentario no puede superar los " + MAX_COMENTARIO + " caracteres.");
@@ -92,6 +182,7 @@ public class PostulacionService {
         postulacion.setTamanoBytes(bytes.length);
         postulacion.setComentario(texto.isEmpty() ? null : texto);
         postulacion.setFechaEnvio(LocalDateTime.now());
+        postulacion.getCursos().addAll(cursos);
         Postulacion guardada = postulacionRepository.saveAndFlush(postulacion);
 
         PostulacionArchivo contenido = new PostulacionArchivo();
@@ -101,7 +192,6 @@ public class PostulacionService {
 
         eventos.publishEvent(new PostulacionRecibidaEvent(guardada.getId(),
                 estudiante.getUsuario().getCorreoInstitucional(), estudiante.getUsuario().getNombres()));
-        return estado(usuarioId);
     }
 
     // null si puede postular; si no, el motivo para mostrarle al estudiante.

@@ -33,7 +33,7 @@ public class SesionSolicitudListener {
             String mensaje = "%s quiere una sesión contigo el %s de %s a %s. Acéptala o recházala en Mis sesiones.".formatted(
                     evento.nombreEstudiante(), evento.fecha().format(FECHA), evento.horaInicio().format(HORA),
                     evento.horaFin().format(HORA));
-            notificaciones.crear(evento.mentorUsuarioId(), Notificacion.Tipo.SESION, "Nueva solicitud de sesión", mensaje, "seccion:sesiones");
+            notificaciones.crear(evento.mentorUsuarioId(), Notificacion.Tipo.SESION, "Nueva solicitud de sesión", mensaje, "seccion:sesiones", evento.estudianteUsuarioId());
         } catch (Exception e) {
             logger.error("No se pudo avisar la solicitud de la sesion {}", evento.sesionId(), e);
         }

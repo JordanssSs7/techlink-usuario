@@ -1,0 +1,72 @@
+/* «Ser mentor» (estudiante): una cabecera sencilla, el formulario en tres pasos a la izquierda y la guía de cómo postular a la derecha. Sobrio. */
+.ps { --t: #1f2430; --g: #6a707d; --l: #e3e5ec; --f: #f7f8fb; --a: #1b2a4e; max-width: 1060px; font-family: 'DM Sans', system-ui, sans-serif; color: var(--t); }
+.ps * { box-sizing: border-box; }
+.ps h2, .ps h3, .ps p, .ps ol { margin: 0; }
+@keyframes ps-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Cabecera */
+.ps-hero { display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 1.7rem; margin-bottom: 1.2rem; background: #fff; border: 1px solid var(--l); border-radius: 20px; animation: ps-entra 0.4s ease-out backwards; }
+.ps-etiqueta { margin-bottom: 0.3rem !important; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--g); }
+.ps-hero h2 { font-family: 'Sora', 'DM Sans', sans-serif; font-size: clamp(20px, 2.4vw, 25px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.ps-hero p:last-child { margin-top: 0.35rem; max-width: 56ch; font-size: 14.5px; line-height: 1.55; color: var(--g); }
+
+/* Dos columnas: formulario y guía (la guía queda a la vista mientras se baja) */
+.ps-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 1.2rem; align-items: start; }
+.ps-lateral { position: sticky; top: 1.2rem; }
+@media (max-width: 960px) { .ps-grid { grid-template-columns: 1fr; } .ps-lateral { position: static; order: -1; } }
+
+/* El formulario en tres pasos numerados */
+.ps-form { background: #fff; border: 1px solid var(--l); border-radius: 20px; padding: 0.4rem 1.6rem; animation: ps-entra 0.4s ease-out 0.05s backwards; }
+.ps-pasos { padding: 0; list-style: none; }
+.ps-paso { padding: 1.4rem 0; }
+.ps-paso + .ps-paso { border-top: 1px solid var(--l); }
+.ps-paso-cab { display: flex; align-items: flex-start; gap: 0.9rem; margin-bottom: 1rem; }
+.ps-paso-cab h3 { font-family: 'Sora', 'DM Sans', sans-serif; font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; }
+.ps-paso-cab p { margin-top: 0.15rem; font-size: 14px; line-height: 1.5; color: var(--g); }
+.ps-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; font-size: 13.5px; font-weight: 600; color: var(--a); background: #fff; border: 1px solid var(--a); border-radius: 50%; transition: background 0.25s, color 0.25s; }
+.ps-paso.listo .ps-n { color: #fff; background: var(--a); }
+
+/* Subir el comprobante */
+.ps-zona { position: relative; }
+.ps-zona > button:first-child { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 1rem 1.2rem; font: inherit; text-align: left; color: var(--t); background: var(--f); border: 1.5px dashed #c9ccd8; border-radius: 14px; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.ps-zona > button:first-child:hover { border-color: var(--a); background: #fff; }
+.ps-zona > button.con-archivo { border-style: solid; border-color: #d5e8dc; background: #f4faf6; }
+.ps-zona-icono { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--a); background: #fff; border: 1px solid var(--l); border-radius: 12px; }
+.ps-zona strong { display: block; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.ps-zona small { display: block; margin-top: 0.1rem; font-size: 13px; color: var(--g); }
+.ps-quitar { position: absolute; top: 50%; right: 0.9rem; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; padding: 0; font-size: 12px; color: var(--g); background: #fff; border: 1px solid var(--l); border-radius: 50%; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.ps-quitar:hover { color: #9a3b3b; border-color: #e3bcbc; }
+
+/* Comentario y envío */
+.ps-paso textarea { width: 100%; padding: 0.8rem 1rem; font: inherit; font-size: 14.5px; color: var(--t); background: #fff; border: 1px solid var(--l); border-radius: 14px; resize: vertical; transition: border-color 0.2s, box-shadow 0.2s; }
+.ps-paso textarea:focus { outline: none; border-color: var(--a); box-shadow: 0 0 0 3px rgba(27, 42, 78, 0.08); }
+.ps-contador { margin-top: 0.3rem !important; text-align: right; font-size: 12.5px; color: var(--g); }
+.ps .cu-error { margin-top: 0.7rem; }
+.ps-enviar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; padding-top: 1rem; }
+.ps-enviar p { font-size: 14px; color: var(--g); }
+.ps-boton { padding: 0.75rem 1.5rem; font: inherit; font-size: 14.5px; font-weight: 600; color: #fff; background: var(--a); border: 1px solid var(--a); border-radius: 999px; cursor: pointer; transition: background 0.2s, opacity 0.2s; }
+.ps-boton:hover:not(:disabled) { background: #14203d; }
+.ps-boton:active:not(:disabled) { background: #0e1830; }
+.ps-boton:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 560px) { .ps-hero { flex-direction: column; align-items: flex-start; } .ps-enviar { flex-direction: column; align-items: stretch; } .ps-form { padding: 0.2rem 1.1rem; } }
+
+/* La guía de cómo postular, como línea de tiempo vertical (se lee bien en una columna angosta) */
+.pp.linea { padding: 1.4rem 1.5rem; background: #fff; border: 1px solid var(--l); border-radius: 20px; animation: ps-entra 0.4s ease-out 0.1s backwards; }
+.pp.linea .pp-titulo { margin-bottom: 1.1rem; font-size: 16.5px; }
+.pp.linea .pp-lista { display: flex; flex-direction: column; gap: 0; position: relative; }
+.pp.linea .pp-lista li { position: relative; display: block; padding: 0 0 1.25rem 2.7rem; background: none; border: 0; border-radius: 0; animation: none; }
+.pp.linea .pp-lista li:last-child { padding-bottom: 0.2rem; }
+.pp.linea .pp-lista li::before { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 1px; background: var(--l); }
+.pp.linea .pp-lista li:last-child::before { display: none; }
+.pp.linea .pp-lista li:hover { background: none; transform: none; }
+.pp.linea .pp-num { position: absolute; left: 0; top: 0; width: 27px; height: 27px; font-size: 12.5px; }
+.pp.linea .pp-lista strong { display: block; font-size: 14.5px; line-height: 1.35; }
+.pp.linea .pp-lista p { margin-top: 0.2rem; font-size: 13.5px; line-height: 1.55; }
+.pp.linea .pp-importante { margin-top: 1.1rem; background: var(--f); }
+@media (prefers-reduced-motion: reduce) { .ps-hero, .ps-form, .pp.linea { animation: none; } }
+
+/* Ajustes: las variables de color también para el selector, y solo el título del paso va en negrita de bloque */
+.sc { --e-tinta: #1f2430; --e-gris: #6a707d; --e-linea: #e3e5ec; --e-fondo: #f7f8fb; --e-azul: #1b2a4e; }
+.pp.linea .pp-lista li > strong { display: block; }
+.pp.linea .pp-lista p strong { display: inline; font-size: inherit; }
+.sc-pie { margin-top: 0.7rem; }

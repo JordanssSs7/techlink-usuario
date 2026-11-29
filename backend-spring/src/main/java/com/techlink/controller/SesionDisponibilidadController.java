@@ -1,7 +1,6 @@
 
 package com.techlink.controller;
 
-import com.techlink.model.MentorDisponibilidad;
 import com.techlink.repository.MentorDisponibilidadRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -6,11 +6,13 @@ import AgendarSesion from './AgendarSesion';
 import Cargando from './Cargando';
 import ReportarModal from './ReportarModal';
 import { usePortadaUrl } from './fotoPerfil';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 // La portada del perfil público (si el mentor puso una).
 function PortadaPublica({ idUsuario }) {
   const url = usePortadaUrl(idUsuario);
-  if (!url) return null;
+  // Sin portada propia se muestra la de siempre (degradado), para que todos los perfiles tengan su cabecera.
+  if (!url) return <div className="cu-portada publica sin-imagen" aria-hidden="true" />;
   return <div className="cu-portada publica" style={{ backgroundImage: `url(${url})` }} role="img" aria-label="Portada del perfil" />;
 }
 
@@ -195,6 +197,7 @@ const SIN_FILTROS = { cursoId: '', dia: '', franja: '', minima: '' };
 // explica y se sugiere qué filtro ampliar. Desde aquí se abre el perfil público (HU-14) y se puede agendar.
 export default function MentoresRanking() {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['mentores', 'mentor', 'sesiones']); // tiempo real: sube cuando alguien cambia estos datos
   const [cursos, setCursos] = useState([]);
   const [filtros, setFiltros] = useState(SIN_FILTROS);
   const [busqueda, setBusqueda] = useState(null);
@@ -247,7 +250,7 @@ export default function MentoresRanking() {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, consulta]);
+  }, [authFetch, consulta, vivo]);
 
   const cambiar = (campo) => (e) => setFiltros((f) => ({ ...f, [campo]: e.target.value }));
   // Una sugerencia quita el filtro que dejaba sin resultados (o todos).

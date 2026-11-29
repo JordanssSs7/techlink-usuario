@@ -7,7 +7,7 @@ const Reconocimiento = typeof window !== 'undefined'
   : undefined;
 
 export const hayReconocimiento = Boolean(Reconocimiento);
-export const hayVozSintetica = typeof window !== 'undefined' && 'speechSynthesis' in window;
+const hayVozSintetica = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 // Empieza a escuchar. Sigue escuchando mientras la persona habla y termina cuando hace una pausa larga (silencioMs),
 // así no corta las frases a la mitad. Devuelve una función para cancelar.
@@ -79,7 +79,7 @@ export function escucharFrase({ alParcial, alFinal, alError, alTerminar, silenci
 }
 
 // Quita emojis y símbolos que el lector leería mal.
-export function textoParaVoz(texto) {
+function textoParaVoz(texto) {
   return String(texto || '')
     .replace(/[\p{Extended_Pictographic}️‍]/gu, '')
     .replace(/[*_#>`]/g, '')

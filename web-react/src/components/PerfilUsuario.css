@@ -38,7 +38,12 @@
 .pu-chips.claro li { color: #0b0b0c; background: #ececea; }
 
 /* Perfil grande de otra persona: ocupa toda la pantalla, con el mismo formato que el perfil de un mentor */
-.pg-velo { position: fixed; inset: 0; z-index: 60; padding: 1.5rem 1rem 3rem; overflow-y: auto; background: #f2f1ee; }
+/* El perfil se abre dentro del portal: deja a la vista la barra lateral (y arriba la campana y tu perfil) en lugar de tapar toda la pantalla. */
+.pg-velo { position: fixed; top: 0; right: 0; bottom: 0; left: var(--ancho-lateral, 0px); z-index: 60; padding: 4.2rem clamp(1rem, 3vw, 2.5rem) 3rem; overflow-y: auto; background: #f2f1ee; animation: pg-entra 0.3s ease-out backwards; }
+@keyframes pg-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1024px) { .pg-velo { left: 0; padding-top: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .pg-velo { animation: none; } }
+.pt .pt-barra { z-index: 70; }
 .pg-contenedor { max-width: 980px; margin: 0 auto; }
 .pg-seguir { display: flex; align-items: center; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.5rem; }
 .pg-conteo { margin: 0; font-size: 14px; color: #6b6b72; }
@@ -46,3 +51,10 @@
 .pg-conteo button:hover { text-decoration: underline; }
 .pg-conteo strong { color: #0b0b0c; }
 .pu-velo { z-index: 70; }
+
+/* Cursos y notas del estudiante (solo las que él eligió mostrar) */
+.pn-lista { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.pn-lista li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.9rem; background: #f3f4f8; border-radius: 14px; transition: background 0.2s, transform 0.2s; }
+.pn-lista li:hover { background: #eceef6; transform: translateX(3px); }
+.pn-lista span:first-child { display: flex; flex-direction: column; }
+.pn-lista small { font-size: 12.5px; color: #6b6f7b; }

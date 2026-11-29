@@ -65,7 +65,7 @@ class AmistadServiceTest {
         servicio.seguir(YO, OTRO);
 
         verify(relaciones).save(any(Amistad.class));
-        verify(notificaciones).crear(eq(OTRO), eq(Notificacion.Tipo.AMISTAD), any(), any(), eq("usuario:" + YO));
+        verify(notificaciones).crear(eq(OTRO), eq(Notificacion.Tipo.AMISTAD), any(), any(), eq("usuario:" + YO), eq(YO));
     }
 
     @Test
@@ -82,7 +82,7 @@ class AmistadServiceTest {
         servicio.seguir(YO, OTRO);
 
         verify(relaciones, never()).save(any());
-        verify(notificaciones, never()).crear(any(), any(), any(), any(), any());
+        verify(notificaciones, never()).crear(any(), any(), any(), any(), any(), any());
     }
 
     @Test

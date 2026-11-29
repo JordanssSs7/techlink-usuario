@@ -1,6 +1,8 @@
 package com.techlink.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
@@ -32,11 +34,22 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
+                // Cabeceras de seguridad: sin adivinar el tipo de archivo, sin incrustar en otros sitios, sin enviar la direccion
+                // de origen a terceros, solo HTTPS (HSTS) y cámara/micrófono únicamente para esta aplicación.
+                .headers(h -> h
+                        .contentTypeOptions(Customizer.withDefaults())
+                        .frameOptions(f -> f.deny())
+                        .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000))
+                        .permissionsPolicyHeader(p -> p.policy("camera=(self), microphone=(self), geolocation=()")))
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Publicas: login de administradores y login con Google (HU-02).
                         .requestMatchers("/api/auth/login", "/api/auth/google").permitAll()
+                        // Salud del servidor para el balanceador; el resto de metricas (actuator) solo para administradores.
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // HU-08: la conexion en tiempo real de la sala virtual no lleva token: entra con un ticket de un
                         // solo uso que se pide (con token) en /api/salas/{tipo}/{id}/ticket y se canjea al conectar.
@@ -71,9 +84,9 @@ public class SecurityConfig {
 
     // Permite que el frontend React (localhost:5173 y :3000) llame a esta API.
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.origenes}") String origenes) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+        config.setAllowedOrigins(List.of(origenes.split("\\s*,\\s*")));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

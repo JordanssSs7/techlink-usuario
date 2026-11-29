@@ -8,6 +8,7 @@ import Desplegable from './Desplegable';
 import IconoCategoria from './IconoCategoria';
 import { CATEGORIAS, categoriaDe } from './cursosCategorias';
 import { PerfilPublico } from './MentoresRanking';
+import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
 const DIAS = [[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado'], [7, 'Domingo']];
 const FRANJAS = [
@@ -27,6 +28,7 @@ const normal = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').t
 // Los filtros de curso, día, horario y calificación los resuelve el servidor (HU-16); el texto, la categoría y el orden se aplican aquí.
 export default function DirectorioMentores() {
   const { authFetch } = useAuth();
+  const vivo = useCambiosEnVivo(['mentores', 'mentor', 'sesiones']); // tiempo real: sube cuando alguien cambia estos datos
   const [cursos, setCursos] = useState([]);
   const [filtros, setFiltros] = useState(SIN_FILTROS);
   const [texto, setTexto] = useState('');
@@ -81,7 +83,7 @@ export default function DirectorioMentores() {
       }
     })();
     return () => { activo = false; };
-  }, [authFetch, consulta]);
+  }, [authFetch, consulta, vivo]);
 
   const todos = resultado?.mentores ?? null;
 

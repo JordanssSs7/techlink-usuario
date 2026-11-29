@@ -32,9 +32,13 @@ public class AmistadService {
     }
 
     // El perfil de otra persona. idMentor solo viene si es mentor (para abrir sus cursos, calificaciones e insignias).
+    // Una nota (de 1 a 20) que un mentor le puso al estudiante y que él decidió mostrar en su perfil.
+    public record NotaPublica(String curso, Integer nota, java.time.LocalDate fecha) {
+    }
+
     public record Perfil(Integer idUsuario, String nombres, String apellidos, String apodo, String rol, String frase, boolean tieneFoto,
                          boolean tienePortada, boolean siguiendo, boolean meSigue, long seguidores, long siguiendoTotal, boolean esYo,
-                         String descripcion, List<String> intereses, Integer idMentor) {
+                         String descripcion, List<String> intereses, Integer idMentor, List<NotaPublica> notas) {
     }
 
     private final AmistadRepository relaciones;
@@ -43,6 +47,13 @@ public class AmistadService {
     private final UsuarioPortadaRepository portadas;
     private final NotificacionService notificaciones;
     private final MentorRepository mentores;
+    private com.techlink.repository.CalificacionEstudianteRepository notasDeEstudiantes;
+
+    // Las notas que el estudiante eligió mostrar. Opcional para que las pruebas armen el servicio a mano.
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setNotasDeEstudiantes(com.techlink.repository.CalificacionEstudianteRepository notasDeEstudiantes) {
+        this.notasDeEstudiantes = notasDeEstudiantes;
+    }
 
     public AmistadService(AmistadRepository relaciones, UsuarioRepository usuarios, UsuarioFotoRepository fotos,
                           UsuarioPortadaRepository portadas, NotificacionService notificaciones, MentorRepository mentores) {
@@ -64,7 +75,19 @@ public class AmistadService {
                 otro.getRol().getNombre(), otro.getFrase(), fotos.existsById(otroId), portadas.existsById(otroId), siguiendo, meSigue,
                 relaciones.contarSeguidores(otroId), relaciones.contarSiguiendo(otroId), esYo,
                 otro.getDescripcion(), new ArrayList<>(otro.getIntereses()),
-                "MENTOR".equals(otro.getRol().getNombre()) ? mentores.findByUsuarioId(otroId).map(Mentor::getId).orElse(null) : null);
+                "MENTOR".equals(otro.getRol().getNombre()) ? mentores.findByUsuarioId(otroId).map(Mentor::getId).orElse(null) : null,
+                notasPublicas(otro));
+    }
+
+    // Solo las notas que el propio estudiante decidió mostrar.
+    private List<NotaPublica> notasPublicas(Usuario otro) {
+        if (notasDeEstudiantes == null || !"ESTUDIANTE".equals(otro.getRol().getNombre())) {
+            return List.of();
+        }
+        return notasDeEstudiantes.visiblesDe(otro.getId()).stream()
+                .map(c -> new NotaPublica(c.getSesion().getCurso() == null ? "Mentoría" : c.getSesion().getCurso().getNombre(),
+                        c.getNota(), c.getSesion().getFecha()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -91,7 +114,7 @@ public class AmistadService {
         a.setEstado(Amistad.ACEPTADA);
         relaciones.save(a);
         notificaciones.crear(otro.getId(), Notificacion.Tipo.AMISTAD, "Tienes un nuevo seguidor",
-                SalaMensajeService.nombreDe(quien) + " empezó a seguirte.", "usuario:" + yo);
+                SalaMensajeService.nombreDe(quien) + " empezó a seguirte.", "usuario:" + yo, yo);
     }
 
     @Transactional

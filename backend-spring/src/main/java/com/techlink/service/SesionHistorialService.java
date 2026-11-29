@@ -41,6 +41,14 @@ public class SesionHistorialService {
     private final Clock reloj;
     private GrabacionService grabaciones;
 
+    private com.techlink.repository.CalificacionEstudianteRepository calificacionesEstudiante;
+
+    // Lo que el mentor calificó a cada estudiante. Opcional para que las pruebas armen el servicio a mano.
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCalificacionesEstudiante(com.techlink.repository.CalificacionEstudianteRepository calificacionesEstudiante) {
+        this.calificacionesEstudiante = calificacionesEstudiante;
+    }
+
     // Para saber qué sesiones tienen grabación. Opcional para que las pruebas armen el servicio a mano.
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setGrabaciones(GrabacionService grabaciones) {
@@ -96,12 +104,15 @@ public class SesionHistorialService {
             recursos.put((Integer) fila[0], ((Number) fila[1]).intValue());
         }
 
+        Map<Integer, com.techlink.model.CalificacionEstudiante> alEstudiante = calificacionesEstudiante == null ? Map.of()
+                : calificacionesEstudiante.buscarPorSesiones(ids).stream()
+                        .collect(Collectors.toMap(c -> c.getSesion().getId(), Function.identity()));
         java.util.Set<Integer> conGrabacion = grabaciones == null ? java.util.Set.of() : grabaciones.conGrabacion(ids);
         LocalDateTime ahora = LocalDateTime.now(reloj);
         return sesiones.stream()
                 .filter(s -> filtro == null || filtro.equals(estadoVisible(s, ahora)))
                 .map(s -> convertir(s, esMentor, ahora, calificaciones.get(s.getId()), notas.get(s.getId()),
-                        recursos.getOrDefault(s.getId(), 0), conGrabacion.contains(s.getId())))
+                        recursos.getOrDefault(s.getId(), 0), conGrabacion.contains(s.getId()), alEstudiante.get(s.getId())))
                 .toList();
     }
 
@@ -116,7 +127,8 @@ public class SesionHistorialService {
     }
 
     private SesionHistorialResponse convertir(Sesion s, boolean esMentor, LocalDateTime ahora,
-                                              Calificacion calificacion, SesionNota nota, int recursos, boolean tieneGrabacion) {
+                                              Calificacion calificacion, SesionNota nota, int recursos, boolean tieneGrabacion,
+                                              com.techlink.model.CalificacionEstudiante alEstudiante) {
         String estado = estadoVisible(s, ahora);
         boolean completada = COMPLETADA.equals(estado);
         boolean programada = PROGRAMADA.equals(estado);
@@ -144,6 +156,10 @@ public class SesionHistorialService {
                 calificacion == null ? null : calificacion.getEstrellas(),
                 calificacion == null ? null : calificacion.getComentario(),
                 nota == null ? null : nota.getContenido(),
-                puedeCalificar, puedeModificar, puedeEditarNota, recursos, tieneGrabacion);
+                puedeCalificar, puedeModificar, puedeEditarNota, recursos, tieneGrabacion,
+                alEstudiante == null ? null : alEstudiante.getNota(),
+                alEstudiante == null ? null : alEstudiante.getComentario(),
+                esMentor && completada && alEstudiante == null,
+                alEstudiante != null && alEstudiante.isVisibleEnPerfil());
     }
 }

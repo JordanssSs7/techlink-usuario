@@ -82,8 +82,8 @@ class RecordatorioSesionServiceTest {
         verify(recordatorioRepository).save(registro.capture());
         assertEquals(Momento.H24, registro.getValue().getMomento());
         assertEquals(AHORA.plusHours(20), registro.getValue().getInicioSesion());
-        verify(notificaciones).crear(eq(USUARIO_ESTUDIANTE), eq(Tipo.RECORDATORIO), anyString(), anyString());
-        verify(notificaciones).crear(eq(USUARIO_MENTOR), eq(Tipo.RECORDATORIO), anyString(), anyString());
+        verify(notificaciones).crear(eq(USUARIO_ESTUDIANTE), eq(Tipo.RECORDATORIO), anyString(), anyString(), any(), any());
+        verify(notificaciones).crear(eq(USUARIO_MENTOR), eq(Tipo.RECORDATORIO), anyString(), anyString(), any(), any());
         verify(correos).enviarRecordatorio(eq("ana@tecsup.edu.pe"), anyString(), eq("menos de 24 horas"), any(), any(), any(), anyString());
         verify(correos).enviarRecordatorio(eq("lucia@tecsup.edu.pe"), anyString(), eq("menos de 24 horas"), any(), any(), any(), anyString());
     }
@@ -107,7 +107,7 @@ class RecordatorioSesionServiceTest {
         servicio.enviarPendientes();
 
         ArgumentCaptor<String> mensaje = ArgumentCaptor.forClass(String.class);
-        verify(notificaciones).crear(eq(USUARIO_ESTUDIANTE), eq(Tipo.RECORDATORIO), anyString(), mensaje.capture());
+        verify(notificaciones).crear(eq(USUARIO_ESTUDIANTE), eq(Tipo.RECORDATORIO), anyString(), mensaje.capture(), any(), any());
         assertEquals(true, mensaje.getValue().contains("https://meet.google.com/prueba"));
         assertEquals(true, mensaje.getValue().contains("Lucía"), "al estudiante se le dice con qué mentor es");
     }
@@ -122,7 +122,7 @@ class RecordatorioSesionServiceTest {
 
         verify(recordatorioRepository, never()).save(any());
         verify(correos, never()).enviarRecordatorio(anyString(), anyString(), anyString(), any(), any(), any(), anyString());
-        verify(notificaciones, never()).crear(anyInt(), any(), anyString(), anyString());
+        verify(notificaciones, never()).crear(anyInt(), any(), anyString(), anyString(), any(), any());
     }
 
     @Test
@@ -157,7 +157,7 @@ class RecordatorioSesionServiceTest {
         assertEquals(2, servicio.enviarPendientes());
 
         verify(recordatorioRepository, times(2)).save(any());
-        verify(notificaciones, times(4)).crear(anyInt(), eq(Tipo.RECORDATORIO), anyString(), anyString());
+        verify(notificaciones, times(4)).crear(anyInt(), eq(Tipo.RECORDATORIO), anyString(), anyString(), any(), any());
     }
 
     @Test

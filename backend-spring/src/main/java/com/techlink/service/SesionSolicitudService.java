@@ -56,7 +56,7 @@ public class SesionSolicitudService {
         Sesion guardada = sesionRepository.save(sesion);
         notificaciones.crear(guardada.getEstudiante().getUsuario().getId(), Notificacion.Tipo.SESION, "Solicitud de sesión rechazada",
                 SalaMensajeService.nombreDe(guardada.getMentor().getUsuario()) + " no pudo aceptar la sesión del "
-                        + guardada.getFecha() + ". Puedes elegir otro horario.", "seccion:sesiones");
+                        + guardada.getFecha() + ". Puedes elegir otro horario.", "seccion:sesiones", mentorUsuarioId);
         return guardada;
     }
 

@@ -101,3 +101,9 @@
 @media (prefers-reduced-motion: reduce) {
   .sg-progreso span, .sg-mini span, .sg-check, .sg-barra-g, .sg-punto, .sg-boton, .sg-vista, .sg-estrellas button { transition: none; }
 }
+
+/* Una meta atrasada se ve en rojo (la marca como cumplida el estudiante; si pasa la fecha sin marcarla, queda atrasada). */
+.sg-meta.atrasada .sg-estado { color: #b42318; background: #fdecec; }
+
+/* Qué es una tarea o meta del mentor */
+.sg-ayuda { margin: 0.1rem 0 0.6rem; font-size: 14.5px; line-height: 1.5; color: #5a6270; }

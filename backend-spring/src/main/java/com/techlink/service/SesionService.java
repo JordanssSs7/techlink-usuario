@@ -228,7 +228,7 @@ public class SesionService {
                 ? "" : " " + usuarioEstudiante.getApellidos();
         eventPublisher.publishEvent(new SesionSolicitadaEvent(sesionGuardada.getId(), mentor.getUsuario().getId(),
                 usuarioEstudiante.getNombres() + apellidos, sesionGuardada.getFecha(), sesionGuardada.getHoraInicio(),
-                sesionGuardada.getHoraFin()));
+                sesionGuardada.getHoraFin(), usuarioEstudiante.getId()));
 
         return sesionGuardada;
     }

@@ -70,6 +70,13 @@ public class MentorService {
 
         Set<Curso> cursos = resolverCursos(request.cursoIds(), errores);
         validarHorarios(request.disponibilidad(), errores);
+        // Un mentor puede quitar cursos de su perfil, pero no agregarse uno nuevo: para eso postula y lo aprueba el administrador.
+        mentorRepository.findByUsuarioId(idUsuario).ifPresent(actual -> {
+            Set<Integer> propios = actual.getCursos().stream().map(Curso::getId).collect(java.util.stream.Collectors.toSet());
+            if (cursos.stream().anyMatch(c -> !propios.contains(c.getId()))) {
+                errores.put("cursoIds", "Para dictar un curso nuevo tienes que postular a él (con la captura de tus notas) y esperar la aprobación.");
+            }
+        });
         if (!errores.isEmpty()) {
             throw new PerfilMentorInvalidoException(errores);
         }
@@ -88,19 +95,44 @@ public class MentorService {
         reemplazar(mentor.getFortalezas(), limpiarTextos(request.fortalezas()));
         reemplazar(mentor.getAreas(), limpiarTextos(request.areas()));
 
-        // orphanRemoval borra los horarios que ya no estan en la lista.
-        mentor.getDisponibilidad().clear();
-        for (PerfilMentorRequest.Horario h : request.disponibilidad()) {
+        sincronizarHorarios(mentor, request.disponibilidad());
+
+        return aRespuesta(mentorRepository.saveAndFlush(mentor));
+    }
+
+    // Compara los horarios guardados con los enviados (mismo día y mismas horas = el mismo horario): los que siguen se conservan (solo cambia
+    // "activo"), los nuevos se agregan y los que ya no están se quitan. Así no se borran y recrean los que tienen sesiones agendadas
+    // (la base lo rechazaría por la clave foránea) y, al quitar uno con sesiones, estas quedan sin franja en vez de impedir guardar.
+    private void sincronizarHorarios(Mentor mentor, List<PerfilMentorRequest.Horario> enviados) {
+        List<MentorDisponibilidad> actuales = mentor.getDisponibilidad();
+        List<MentorDisponibilidad> porConservar = new ArrayList<>();
+        List<PerfilMentorRequest.Horario> pendientes = new ArrayList<>(enviados);
+
+        for (MentorDisponibilidad d : new ArrayList<>(actuales)) {
+            PerfilMentorRequest.Horario igual = pendientes.stream()
+                    .filter(h -> h.diaSemana().equals(d.getDiaSemana())
+                            && h.horaInicio().equals(d.getHoraInicio())
+                            && h.horaFin().equals(d.getHoraFin()))
+                    .findFirst().orElse(null);
+            if (igual != null) {
+                pendientes.remove(igual);
+                d.setActivo(igual.activo() == null || igual.activo());
+                porConservar.add(d);
+            } else if (d.getId() != null) {
+                disponibilidadRepository.desvincularSesiones(d.getId());
+            }
+        }
+
+        actuales.retainAll(porConservar); // orphanRemoval borra de la base los que ya no están
+        for (PerfilMentorRequest.Horario h : pendientes) {
             MentorDisponibilidad d = new MentorDisponibilidad();
             d.setMentor(mentor);
             d.setDiaSemana(h.diaSemana());
             d.setHoraInicio(h.horaInicio());
             d.setHoraFin(h.horaFin());
             d.setActivo(h.activo() == null || h.activo());
-            mentor.getDisponibilidad().add(d);
+            actuales.add(d);
         }
-
-        return aRespuesta(mentorRepository.saveAndFlush(mentor));
     }
 
     // Horarios activos de un mentor: lo que ven los estudiantes y usan HU-04 y HU-07.

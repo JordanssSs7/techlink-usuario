@@ -11,7 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 // HU-22: centro de notificaciones. Otros servicios llaman a crear() para avisar al usuario; crear() respeta las
 // preferencias del usuario (HU-24): si desactivó ese tipo en la aplicación, no se guarda nada.
@@ -30,6 +33,15 @@ public class NotificacionService {
     }
 
     private EventosService eventos;
+    private com.techlink.repository.UsuarioRepository usuarios;
+    private com.techlink.repository.UsuarioFotoRepository fotos;
+
+    // Para mostrar quién generó cada aviso (nombre y foto). Opcional para que las pruebas armen el servicio a mano.
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setOrigenes(com.techlink.repository.UsuarioRepository usuarios, com.techlink.repository.UsuarioFotoRepository fotos) {
+        this.usuarios = usuarios;
+        this.fotos = fotos;
+    }
 
     // Tiempo real: opcional, para que las pruebas que arman el servicio a mano no lo necesiten.
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -46,11 +58,18 @@ public class NotificacionService {
     // Igual, pero con un enlace: al hacer clic en el aviso se abre eso (por ejemplo "foro:12").
     @Transactional
     public boolean crear(Integer usuarioId, Tipo tipo, String titulo, String mensaje, String enlace) {
+        return crear(usuarioId, tipo, titulo, mensaje, enlace, null);
+    }
+
+    // Igual, indicando quién generó el aviso: su foto de perfil se muestra junto a la notificación.
+    @Transactional
+    public boolean crear(Integer usuarioId, Tipo tipo, String titulo, String mensaje, String enlace, Integer origenUsuarioId) {
         if (!preferencias.permite(usuarioId, tipo, PreferenciaNotificacionService.Canal.EN_APP)) {
             return false;
         }
         Notificacion nueva = new Notificacion(usuarioId, tipo, recortar(titulo, 150), recortar(mensaje, 500));
         nueva.setEnlace(enlace);
+        nueva.setIdUsuarioOrigen(origenUsuarioId);
         repositorio.save(nueva);
         if (eventos != null) {
             eventos.notificacion(usuarioId);
@@ -67,7 +86,7 @@ public class NotificacionService {
                 ? repositorio.findByIdUsuarioAndLeidaFalseOrderByFechaCreacionDescIdDesc(usuarioId, pagina)
                 : repositorio.findByIdUsuarioOrderByFechaCreacionDescIdDesc(usuarioId, pagina);
         return new NotificacionesResponse(repositorio.countByIdUsuarioAndLeidaFalse(usuarioId),
-                lista.stream().map(NotificacionService::aRespuesta).toList());
+                conOrigenes(lista));
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +100,7 @@ public class NotificacionService {
         Notificacion n = repositorio.findByIdAndIdUsuario(id, usuarioId)
                 .orElseThrow(() -> new ReglaNegocioException(HttpStatus.NOT_FOUND, "La notificación no existe."));
         n.setLeida(true);
-        return aRespuesta(repositorio.save(n));
+        return conOrigenes(List.of(repositorio.save(n))).get(0);
     }
 
     // Marca todas como leídas y devuelve cuántas cambiaron.
@@ -92,7 +111,23 @@ public class NotificacionService {
 
     static NotificacionResponse aRespuesta(Notificacion n) {
         return new NotificacionResponse(n.getId(), n.getTipo().name(), n.getTitulo(), n.getMensaje(), n.isLeida(),
-                n.getFechaCreacion(), n.getEnlace());
+                n.getFechaCreacion(), n.getEnlace(), null, null, false);
+    }
+
+    // Agrega a cada aviso el nombre y la foto de quien lo generó (si lo hay).
+    private List<NotificacionResponse> conOrigenes(List<Notificacion> lista) {
+        List<Integer> ids = lista.stream().map(Notificacion::getIdUsuarioOrigen).filter(java.util.Objects::nonNull).distinct().toList();
+        Map<Integer, String> nombres = new HashMap<>();
+        if (usuarios != null && !ids.isEmpty()) {
+            usuarios.findAllById(ids).forEach(u -> nombres.put(u.getId(), SalaMensajeService.nombreDe(u)));
+        }
+        Map<Integer, Boolean> conFoto = fotos == null ? Map.of()
+                : ids.stream().collect(Collectors.toMap(i -> i, i -> fotos.existsById(i)));
+        return lista.stream().map(n -> {
+            Integer o = n.getIdUsuarioOrigen();
+            return new NotificacionResponse(n.getId(), n.getTipo().name(), n.getTitulo(), n.getMensaje(), n.isLeida(), n.getFechaCreacion(),
+                    n.getEnlace(), o, o == null ? null : nombres.get(o), o != null && conFoto.getOrDefault(o, false));
+        }).toList();
     }
 
     private static String recortar(String texto, int maximo) {

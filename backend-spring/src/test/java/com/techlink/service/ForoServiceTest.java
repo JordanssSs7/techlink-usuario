@@ -428,8 +428,8 @@ class ForoServiceTest {
         servicio.responder(AUTOR, 10, new NuevaRespuesta("Gracias, ahora lo entiendo mejor."));
 
         verify(notificaciones).crear(Mockito.eq(AUTOR), Mockito.eq(com.techlink.model.Notificacion.Tipo.FORO),
-                Mockito.eq("Respondieron tu consulta"), Mockito.contains("Lucía"), Mockito.eq("foro:10"));
-        verify(notificaciones, Mockito.times(1)).crear(any(), any(), any(), any(), any());
+                Mockito.eq("Respondieron tu consulta"), Mockito.contains("Lucía"), Mockito.eq("foro:10"), Mockito.eq(OTRO));
+        verify(notificaciones, Mockito.times(1)).crear(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -447,7 +447,7 @@ class ForoServiceTest {
         servicio.responder(AUTOR, 10, new NuevaRespuesta("¿Y el LEFT JOIN qué trae entonces?", 1));
 
         verify(notificaciones).crear(Mockito.eq(OTRO), Mockito.eq(com.techlink.model.Notificacion.Tipo.FORO),
-                Mockito.eq("Respondieron tu comentario"), any(), any());
+                Mockito.eq("Respondieron tu comentario"), any(), any(), any());
     }
 
     @Test
