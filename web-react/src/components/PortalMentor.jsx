@@ -19,7 +19,6 @@ import CentroAyuda from './CentroAyuda';
 import Notificaciones from './Notificaciones';
 import EstadisticasMentor from './EstadisticasMentor';
 import InicioMentor from './InicioMentor';
-import AsistenteChat from './AsistenteChat';
 import Avatar from './Avatar';
 import { useFotoPropia } from './fotoPerfil';
 import useNotificacionesPendientes from './useNotificaciones';
@@ -225,7 +224,6 @@ export default function PortalMentor() {
       {/* Al terminar cada sesión, el mentor tiene que calificar al estudiante */}
       <CalificacionObligatoria seccion={seccion} onCalificada={() => setVersionSesiones((v) => v + 1)} />
       <PerfilDesdeAviso />
-      <AsistenteChat contexto={seccion} rol="MENTOR" />
     </div>
   );
 }
