@@ -101,7 +101,7 @@ public class RecordatorioSesionService {
             notificaciones.crear(destinatario.getId(), Notificacion.Tipo.RECORDATORIO, "Tu sesión empieza pronto",
                     "Tu sesión con %s empieza en %s (%s a las %s). Enlace: %s".formatted(
                             otro.getNombres(), cuando, sesion.getFecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                            hora, sesion.getEnlaceReunion()));
+                            hora, sesion.getEnlaceReunion()), null, otro.getId());
         } catch (Exception e) {
             logger.error("No se pudo guardar el recordatorio de la sesion {}", sesion.getId(), e);
         }

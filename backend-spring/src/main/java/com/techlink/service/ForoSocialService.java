@@ -130,7 +130,7 @@ public class ForoSocialService {
         String nombre = usuarios.findById(quien).map(SalaMensajeService::nombreDe).orElse("Alguien");
         String corto = tituloConsulta.length() > 80 ? tituloConsulta.substring(0, 79) + "…" : tituloConsulta;
         notificaciones.crear(destino, com.techlink.model.Notificacion.Tipo.FORO, titulo, nombre + medio + corto + "».",
-                "foro:" + consulta.getId());
+                "foro:" + consulta.getId(), quien);
     }
 
     @Transactional

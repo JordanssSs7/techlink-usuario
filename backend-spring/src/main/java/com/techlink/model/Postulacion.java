@@ -9,10 +9,14 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 // HU-03: postulación de un estudiante para ser mentor, con su comprobante de cursos aprobados (en PostulacionArchivo).
 // El administrador la evalúa (HU-48): pasa de EN_REVISION a APROBADA o RECHAZADA.
@@ -64,6 +68,11 @@ public class Postulacion {
     @Column(name = "motivo_revision", length = 500)
     private String motivoRevision;
 
+    // Los cursos para los que se postula (al aprobarla, el administrador los agrega al mentor).
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "postulacion_cursos", joinColumns = @JoinColumn(name = "id_postulacion"), inverseJoinColumns = @JoinColumn(name = "id_curso"))
+    private Set<Curso> cursos = new LinkedHashSet<>();
+
     public Postulacion() {
     }
 
@@ -96,6 +105,8 @@ public class Postulacion {
 
     public Usuario getRevisor() { return revisor; }
     public void setRevisor(Usuario revisor) { this.revisor = revisor; }
+
+    public Set<Curso> getCursos() { return cursos; }
 
     public String getMotivoRevision() { return motivoRevision; }
     public void setMotivoRevision(String motivoRevision) { this.motivoRevision = motivoRevision; }

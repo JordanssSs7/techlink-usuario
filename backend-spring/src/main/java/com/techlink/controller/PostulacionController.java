@@ -37,9 +37,10 @@ public class PostulacionController {
     @PostMapping
     public ResponseEntity<PostulacionResponse> postular(@AuthenticationPrincipal Jwt jwt,
                                                         @RequestParam("archivo") MultipartFile archivo,
-                                                        @RequestParam(value = "comentario", required = false) String comentario) {
+                                                        @RequestParam(value = "comentario", required = false) String comentario,
+                                                        @RequestParam(value = "cursoIds", required = false) java.util.List<Integer> cursoIds) {
         soloEstudiante(jwt);
-        PostulacionResponse respuesta = postulacionService.postular(Integer.valueOf(jwt.getSubject()), archivo, comentario);
+        PostulacionResponse respuesta = postulacionService.postular(Integer.valueOf(jwt.getSubject()), archivo, comentario, cursoIds);
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 

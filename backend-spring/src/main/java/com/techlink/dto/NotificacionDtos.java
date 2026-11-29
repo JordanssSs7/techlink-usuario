@@ -10,8 +10,9 @@ public final class NotificacionDtos {
     }
 
     // tipo: SESION, RECORDATORIO o ANUNCIO.
+    // origenId, origenNombre y origenTieneFoto: la persona que generó el aviso (para mostrar su foto); vacíos en los avisos del sistema.
     public record NotificacionResponse(Integer id, String tipo, String titulo, String mensaje, boolean leida,
-                                       LocalDateTime fecha, String enlace) {
+                                       LocalDateTime fecha, String enlace, Integer origenId, String origenNombre, boolean origenTieneFoto) {
     }
 
     // noLeidas cuenta todas las pendientes, aunque la lista venga recortada.

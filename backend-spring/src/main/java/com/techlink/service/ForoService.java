@@ -176,13 +176,13 @@ public class ForoService {
         Integer autorConsulta = consulta.getAutor().getId();
         if (!autorConsulta.equals(quienResponde)) {
             notificaciones.crear(autorConsulta, Notificacion.Tipo.FORO, "Respondieron tu consulta",
-                    quien + " respondió tu consulta «" + titulo + "».", "foro:" + consulta.getId());
+                    quien + " respondió tu consulta «" + titulo + "».", "foro:" + consulta.getId(), quienResponde);
         }
         if (padreId != null) {
             respuestaRepository.findById(padreId).map(Respuesta::getAutor).map(Usuario::getId)
                     .filter(id -> !id.equals(quienResponde) && !id.equals(autorConsulta))
                     .ifPresent(id -> notificaciones.crear(id, Notificacion.Tipo.FORO, "Respondieron tu comentario",
-                            quien + " te respondió en «" + titulo + "».", "foro:" + consulta.getId()));
+                            quien + " te respondió en «" + titulo + "».", "foro:" + consulta.getId(), quienResponde));
         }
     }
 

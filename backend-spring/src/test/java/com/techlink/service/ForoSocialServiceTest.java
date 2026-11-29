@@ -120,7 +120,7 @@ class ForoSocialServiceTest {
         servicio.reaccionarConsulta(1, 10, "ME_GUSTA");
         servicio.guardar(5, 10);   // el propio autor: no se avisa
 
-        verify(notificaciones, Mockito.times(2)).crear(eq(5), eq(com.techlink.model.Notificacion.Tipo.FORO), any(), any(), any());
+        verify(notificaciones, Mockito.times(2)).crear(eq(5), eq(com.techlink.model.Notificacion.Tipo.FORO), any(), any(), any(), any());
     }
 
     @Test
@@ -128,7 +128,7 @@ class ForoSocialServiceTest {
         servicio.reaccionarConsulta(1, 10, "ME_GUSTA");
         servicio.reaccionarConsulta(1, 10, "ME_GUSTA");
 
-        verify(notificaciones, Mockito.times(1)).crear(any(), any(), any(), any(), any());
+        verify(notificaciones, Mockito.times(1)).crear(any(), any(), any(), any(), any(), any());
     }
 
     @Test

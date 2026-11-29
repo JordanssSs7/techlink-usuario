@@ -52,6 +52,10 @@ public class Notificacion {
     @Column(length = 60)
     private String enlace;
 
+    // Quién generó el aviso (para mostrar su foto); null en los avisos del sistema.
+    @Column(name = "id_usuario_origen")
+    private Integer idUsuarioOrigen;
+
     @Column(name = "fecha_creacion", nullable = false, insertable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 
@@ -79,6 +83,9 @@ public class Notificacion {
 
     public String getMensaje() { return mensaje; }
     public void setMensaje(String mensaje) { this.mensaje = mensaje; }
+
+    public Integer getIdUsuarioOrigen() { return idUsuarioOrigen; }
+    public void setIdUsuarioOrigen(Integer idUsuarioOrigen) { this.idUsuarioOrigen = idUsuarioOrigen; }
 
     public String getEnlace() { return enlace; }
     public void setEnlace(String enlace) { this.enlace = enlace; }
