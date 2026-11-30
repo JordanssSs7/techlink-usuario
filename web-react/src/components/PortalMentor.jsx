@@ -5,7 +5,6 @@ import './Adaptacion.css';
 import { useAuth } from '../auth/authContext';
 import PerfilMentor from './PerfilMentor';
 import MisSesiones from './MisSesiones';
-import AgendarSeguimiento from './AgendarSeguimiento';
 import MiCuenta from './MiCuenta';
 import Foro from './Foro';
 import Charlas from './Charlas';
@@ -201,7 +200,6 @@ export default function PortalMentor() {
                   <p className="pt-intro">{encabezado[2]}</p>
                   {seccion === 'sesiones' && (
                     <>
-                      <AgendarSeguimiento onAgendada={() => setVersionSesiones((v) => v + 1)} />
                       <MisSesiones key={versionSesiones} salaInicial={salaInicial} />
                     </>
                   )}

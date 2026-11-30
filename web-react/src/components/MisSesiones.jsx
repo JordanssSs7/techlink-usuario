@@ -276,6 +276,9 @@ export default function MisSesiones({ salaInicial = null }) {
                     <button type="button" className="ms-boton peligro" onClick={() => setAccion({ tipo: 'cancelar', sesion: s })}>Cancelar</button>
                   </>
                 )}
+                {!esMentor && (s.estado === 'COMPLETADA' || s.estado === 'PROGRAMADA') && s.mentorId != null && (
+                  <button type="button" className="ms-boton" onClick={() => setAccion({ tipo: 'nueva', sesion: s })}>Agendar otra sesión</button>
+                )}
                 {!esMentor && (
                   <button type="button" className="ms-boton" onClick={() => setAccion({ tipo: 'reportar', sesion: s })}>Reportar</button>
                 )}
@@ -380,6 +383,21 @@ export default function MisSesiones({ salaInicial = null }) {
       {accion?.tipo === 'cancelar' && (
         <Modal titulo="Cancelar sesión" onCerrar={cerrar}>
           <ConfirmarCancelacion sesion={accion.sesion} onCerrar={cerrar} onListo={() => terminar('La sesión se canceló y avisamos al mentor.')} />
+        </Modal>
+      )}
+      {accion?.tipo === 'nueva' && (
+        <Modal titulo="Agendar otra sesión" ancho="ancho" onCerrar={cerrar}>
+          {/* Con el mismo mentor y, si la sesión tenía curso, solo ese curso (el que buscó). */}
+          <AgendarSesion
+            mentor={{
+              idMentor: accion.sesion.mentorId,
+              nombres: accion.sesion.contraparte,
+              apellidos: '',
+              cursosEnComun: accion.sesion.curso ? [accion.sesion.curso] : undefined
+            }}
+            onVolver={() => terminar()}
+            onConfirmado={() => cargar()}
+          />
         </Modal>
       )}
       {accion?.tipo === 'reprogramar' && (
