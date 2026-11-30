@@ -43,6 +43,14 @@ public class NotificacionService {
         this.fotos = fotos;
     }
 
+    private PushService push;
+
+    // Push al celular (HU-39): opcional, igual que el tiempo real.
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPush(PushService push) {
+        this.push = push;
+    }
+
     // Tiempo real: opcional, para que las pruebas que arman el servicio a mano no lo necesiten.
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setEventos(EventosService eventos) {
@@ -73,6 +81,9 @@ public class NotificacionService {
         repositorio.save(nueva);
         if (eventos != null) {
             eventos.notificacion(usuarioId);
+        }
+        if (push != null) {
+            push.enviar(usuarioId, nueva.getId(), tipo.name(), nueva.getTitulo(), nueva.getMensaje(), enlace);
         }
         return true;
     }

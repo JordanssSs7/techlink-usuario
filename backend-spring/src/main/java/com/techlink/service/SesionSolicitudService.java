@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 // El mentor responde las solicitudes de sesión que le hacen los estudiantes: al aceptarla queda CONFIRMADA (aparece en su calendario y
 // en su sala, y a ambos les llega el aviso con el enlace); al rechazarla queda CANCELADA y el estudiante lo sabe.
@@ -20,9 +21,14 @@ public class SesionSolicitudService {
     private final SesionService sesionService;
     private final NotificacionService notificaciones;
     private final ApplicationEventPublisher eventos;
+    private final com.techlink.repository.SesionMentorBloqueoRepository bloqueoRepository;
+
+    // El mentor todavía puede aceptar una solicitud hasta este tiempo después de la hora de inicio.
+    static final int MINUTOS_DE_GRACIA = 5;
 
     public SesionSolicitudService(SesionRepository sesionRepository, SesionService sesionService, NotificacionService notificaciones,
-                                  ApplicationEventPublisher eventos) {
+                                  ApplicationEventPublisher eventos, com.techlink.repository.SesionMentorBloqueoRepository bloqueoRepository) {
+        this.bloqueoRepository = bloqueoRepository;
         this.sesionRepository = sesionRepository;
         this.sesionService = sesionService;
         this.notificaciones = notificaciones;
@@ -32,8 +38,13 @@ public class SesionSolicitudService {
     @Transactional
     public Sesion aceptar(Integer mentorUsuarioId, Integer sesionId) {
         Sesion sesion = pendienteDelMentor(mentorUsuarioId, sesionId);
-        if (!LocalDateTime.of(sesion.getFecha(), sesion.getHoraInicio()).isAfter(LocalDateTime.now())) {
-            throw new SesionException(HttpStatus.CONFLICT, "Esa hora ya pasó: rechaza la solicitud.");
+        // Se bloquea al mentor mientras responde, para que dos aceptaciones a la vez no confirmen horarios que se cruzan.
+        bloqueoRepository.buscarMentorConBloqueo(sesion.getMentor().getId());
+        LocalDateTime limite = LocalDateTime.of(sesion.getFecha(), sesion.getHoraInicio()).plusMinutes(MINUTOS_DE_GRACIA);
+        if (!limite.isAfter(LocalDateTime.now())) {
+            throw new SesionException(HttpStatus.CONFLICT, "Ya pasaron más de " + MINUTOS_DE_GRACIA + " minutos desde la hora de inicio ("
+                    + sesion.getHoraInicio().format(DateTimeFormatter.ofPattern("HH:mm")) + "), por eso no puedes aceptar esta sesión. "
+                    + "Recházala o pídele al estudiante que agende otra hora.");
         }
         try {
             // Mientras estaba pendiente pudo confirmarse otra sesión en ese horario.
@@ -43,6 +54,16 @@ public class SesionSolicitudService {
         }
         sesion.setEstado(Sesion.EstadoSesion.CONFIRMADA);
         Sesion guardada = sesionRepository.save(sesion);
+        // Otras solicitudes pendientes que se cruzan con este horario ya no se pueden dar: se cancelan y se avisa a cada estudiante.
+        for (Sesion otra : sesionRepository.pendientesSuperpuestas(guardada.getMentor().getId(), guardada.getFecha(),
+                guardada.getHoraInicio(), guardada.getHoraFin(), guardada.getId())) {
+            otra.setEstado(Sesion.EstadoSesion.CANCELADA);
+            sesionRepository.save(otra);
+            notificaciones.crear(otra.getEstudiante().getUsuario().getId(), Notificacion.Tipo.SESION, "Ese horario ya no está disponible",
+                    "El mentor aceptó otra solicitud que se cruza con tu sesión del " + otra.getFecha() + " a las "
+                            + otra.getHoraInicio().format(DateTimeFormatter.ofPattern("HH:mm")) + ". Elige otro horario.",
+                    "seccion:sesiones", mentorUsuarioId);
+        }
         eventos.publishEvent(new SesionConfirmadaEvent(guardada.getId(), guardada.getEstudiante().getUsuario().getCorreoInstitucional(),
                 guardada.getMentor().getUsuario().getCorreoInstitucional(), guardada.getFecha(), guardada.getHoraInicio(),
                 guardada.getHoraFin(), guardada.getEnlaceReunion()));

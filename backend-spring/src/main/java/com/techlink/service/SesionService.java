@@ -204,6 +204,13 @@ public class SesionService {
                 horaFin
         );
 
+        // 6b. El estudiante tampoco puede tener otra sesión (con este u otro mentor) a la misma hora
+        if (sesionRepository.contarSuperpuestasDelEstudiante(estudiante.getId(), fecha, horaInicio, horaFin, null) > 0) {
+            throw new IllegalArgumentException(
+                    "Ya tienes otra sesión reservada en ese horario. Elige otra hora."
+            );
+        }
+
         // 7. Crear la sesión
         Sesion sesion = new Sesion();
 

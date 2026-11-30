@@ -32,6 +32,45 @@ public interface SesionRepository extends JpaRepository<Sesion, Integer> {
             @Param("horaFin") LocalTime horaFin
     );
 
+    // Sesiones del propio estudiante (pendientes o confirmadas) que se cruzan con ese horario: no puede estar en dos a la vez,
+    // sea con el mismo mentor o con otro. excluirId deja fuera la sesión que se está reprogramando (puede ser null).
+    @Query("""
+        SELECT COUNT(s)
+        FROM Sesion s
+        WHERE s.estudiante.id = :estudianteId
+          AND s.fecha = :fecha
+          AND s.estado <> com.techlink.model.Sesion.EstadoSesion.CANCELADA
+          AND s.horaInicio < :horaFin
+          AND s.horaFin > :horaInicio
+          AND (:excluirId IS NULL OR s.id <> :excluirId)
+        """)
+    long contarSuperpuestasDelEstudiante(
+            @Param("estudianteId") Integer estudianteId,
+            @Param("fecha") LocalDate fecha,
+            @Param("horaInicio") LocalTime horaInicio,
+            @Param("horaFin") LocalTime horaFin,
+            @Param("excluirId") Integer excluirId
+    );
+
+    // Solicitudes pendientes de un mentor que se cruzan con un horario (para cancelarlas cuando él confirma otra en ese horario).
+    @Query("""
+        SELECT s
+        FROM Sesion s
+        WHERE s.mentor.id = :mentorId
+          AND s.fecha = :fecha
+          AND s.estado = com.techlink.model.Sesion.EstadoSesion.PENDIENTE
+          AND s.horaInicio < :horaFin
+          AND s.horaFin > :horaInicio
+          AND s.id <> :sesionId
+        """)
+    List<Sesion> pendientesSuperpuestas(
+            @Param("mentorId") Integer mentorId,
+            @Param("fecha") LocalDate fecha,
+            @Param("horaInicio") LocalTime horaInicio,
+            @Param("horaFin") LocalTime horaFin,
+            @Param("sesionId") Integer sesionId
+    );
+
     // HU-07: obtener únicamente las sesiones
     // pertenecientes al estudiante autenticado.
     List<Sesion> findByEstudianteUsuarioId(Integer usuarioId);
