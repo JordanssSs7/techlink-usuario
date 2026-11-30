@@ -51,6 +51,32 @@ class ModeracionTextoTest {
     }
 
     @Test
+    void seBloqueanLasGroseriasPeruanasMasUsadas() {
+        for (String texto : new String[] {"qué huevada", "no seas conchudo", "ese weon es un cagon", "vete a la verga", "me cago en el examen",
+                "ptm", "eres un baboso", "qué desgraciado", "esa wea no sirve", "reconchetumare", "mierdero", "pichula", "eres un sidoso",
+                "serrano de mierda", "what the fuck", "ojalá te maten", "te voy a joder"}) {
+            assertFalse(ModeracionTexto.revisar(texto).permitido(), texto);
+        }
+    }
+
+    @Test
+    void seBloqueanLasGroseriasDisfrazadas() {
+        assertFalse(ModeracionTexto.revisar("c.o.n.c.h.u.d.o").permitido());
+        assertFalse(ModeracionTexto.revisar("h u e v a d a").permitido());
+        assertFalse(ModeracionTexto.revisar("cag4da").permitido());
+        assertFalse(ModeracionTexto.revisar("weeeeon").permitido());
+    }
+
+    @Test
+    void sePermitenPalabrasAcademicasParecidasALasGroserias() {
+        assertTrue(ModeracionTexto.revisar("El imperio mongol y los capullos de seda").permitido());
+        assertTrue(ModeracionTexto.revisar("Calculo el culatazo de la función en el cálculo diferencial").permitido());
+        assertTrue(ModeracionTexto.revisar("El apellido Vergara es muy común en Lima").permitido());
+        assertTrue(ModeracionTexto.revisar("Usa un recolector de basura para liberar la memoria").permitido());
+        assertTrue(ModeracionTexto.revisar("El perro de mi vecino ladra").permitido());
+    }
+
+    @Test
     void laAbreviaturaMrdaSeBloqueaPeroLaSiglaMrdDeBasesDeDatosNo() {
         assertEquals(Motivo.INSULTO, motivo("como hago mrda"));
         assertEquals(Motivo.INSULTO, motivo("MRDA"));

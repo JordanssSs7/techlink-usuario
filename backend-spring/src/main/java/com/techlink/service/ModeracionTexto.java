@@ -45,7 +45,7 @@ public final class ModeracionTexto {
     // Palabras sueltas (ya sin tildes y en minúsculas). Se comparan completas, nunca como parte de otra palabra.
     // Ojo: "mrd" NO está en la lista a propósito: es la sigla de "Modelo Relacional de Datos", un tema de los cursos de bases de datos. "mrda"
     // (la abreviatura de la groseria) sí se bloquea.
-    private static final Set<String> INSULTOS = Set.of(
+    private static final Set<String> INSULTOS_BASE = Set.of(
             "puta", "puto", "putas", "putos", "putita", "putazo", "putamadre", "hijoputa", "hijueputa", "hdp",
             "mierda", "mierdas", "carajo", "joder", "jodete", "jodido", "cojudo", "cojuda", "cojudos", "huevon", "huevona", "huevones",
             "conchatumadre", "conchetumare", "conchesumadre", "ctm", "csm", "ctmr", "reconchatumadre", "mrda", "mrdd",
@@ -55,14 +55,61 @@ public final class ModeracionTexto {
             "mamaguevo", "verga", "chucha", "chuchasumadre", "pichula", "culiao", "culiado", "weon", "weona", "boludo", "pelotudo",
             "inutil", "basuras", "asqueroso", "asquerosa", "perra", "perro");
 
+    // Groserías y palabras soeces de uso común en el Perú (y algunas del inglés que también se usan mucho), sin tildes ni eñes ("puñeta" se
+    // compara como "puneta"). Se suman a la lista de arriba; si una palabra está en las dos, no importa.
+    private static final List<String> SOECES_PERUANAS = List.of(
+            // "puta" y derivados
+            "putamare", "putamadres", "reputa", "putisima", "putear", "puteada", "putero", "ptm", "hdlgp", "hdpt",
+            // "conchatumadre" y sus abreviaturas
+            "conchatumare", "conchetumadre", "conchasumare", "conchesumare", "reconchetumare", "reconchetumadre", "reconchasumadre",
+            "conchudo", "conchuda", "conchudos", "conchudas", "reconchudo", "ctmre", "ctmare", "csmre", "csmr",
+            // "huevón", "weón" y derivados
+            "huevada", "huevadas", "webada", "webadas", "weada", "weadas", "huevonada", "huevonazo", "huevoncito", "weonazo", "webon",
+            "webona", "webones", "aweonao", "aweonado", "aweonada", "weones", "weonas", "wea", "weas", "huea", "hueas",
+            // "cojudo" y derivados
+            "cojudez", "cojudeces", "cojudazo", "cojudito", "cojudeando",
+            // "cagar" y "mierda" y derivados
+            "cagada", "cagadas", "cagado", "cagon", "cagona", "cagones", "cagar", "cagaste", "cague", "mierdero", "mierdoso",
+            "mierdita", "remierda", "mierdon",
+            // partes del cuerpo usadas como insulto
+            "verga", "vergas", "vergazo", "mamaverga", "mamavergas", "chupaverga", "chupapija", "chupapijas", "chupamedias",
+            "mamahuevos", "mamaguevos", "pichulas", "pichulon", "pichulita", "pija", "pijas", "poronga", "pinga", "chuchas",
+            "chuchamadre", "chuchasumare", "chuchatumadre", "chuchetumare", "culo", "culos", "culazo", "culeado", "culeada",
+            "culero", "culiar", "culiada", "puneta", "punetas", "punetero",
+            // "carajo", "joder", "pendejo" y otras
+            "carajos", "caraxo", "carajazo", "jodida", "jodidas", "jodidos", "jodiendo", "pendejada", "pendejadas", "pendejito",
+            // insultos a la persona
+            "baboso", "babosa", "babosos", "babosas", "desgraciado", "desgraciada", "desgraciados", "malnacido", "malnacida",
+            "soplapollas", "gilipolla", "gilipollez", "ramera", "rameras", "golfa", "golfas", "zorrita",
+            // insultos discriminatorios
+            "sidoso", "sidosa", "joto", "jotos", "trolo", "trolos", "mariposon", "mariconazo", "maricona", "maricas", "mariquita",
+            "cabro", "cabros", "tortillera", "bollera", "veneco", "venecos", "veneca", "venecas", "sudaca", "sudacas",
+            // inglés
+            "fuck", "fucker", "fucking", "fck", "fuk", "shit", "shitty", "bitch", "bitches", "asshole", "bastard", "motherfucker",
+            "dickhead", "pussy", "cunt", "whore", "slut");
+
+    private static final Set<String> INSULTOS = unir(INSULTOS_BASE, SOECES_PERUANAS);
+
     // Frases (con las palabras separadas por un solo espacio, sin tildes).
     private static final List<String> INSULTOS_EN_FRASE = List.of(
             "hijo de puta", "hija de puta", "vete a la mierda", "andate a la mierda", "ve a la mierda", "concha de tu madre",
-            "mama huevo");
+            "mama huevo",
+            // más frases de uso común
+            "puta madre", "tu puta madre", "la puta madre", "puta que te pario", "la puta que te pario", "hijo de tu puta madre",
+            "hijo de la gran puta", "hijo de perra", "hija de perra", "hijo de mil putas", "anda a la mierda", "vete a la verga",
+            "andate a la verga", "anda a la verga", "ve a la verga", "vete al carajo", "andate al carajo", "anda al carajo",
+            "ve al carajo", "chupa verga", "chupame la", "me la chupas", "me la pelas", "me cago en", "la concha de tu madre",
+            "concha de su madre", "mama verga",
+            // insultos discriminatorios
+            "cholo de mierda", "serrano de mierda", "indio de mierda", "negro de mierda", "negra de mierda", "chino de mierda",
+            "veneco de mierda", "gringo de mierda", "maricon de mierda");
 
     private static final List<String> AMENAZAS = List.of(
             "te voy a matar", "te voy a pegar", "te voy a buscar", "te voy a romper", "ojala te mueras", "ojala te mueran", "matate",
-            "te mato", "te vas a arrepentir", "sabemos donde vives", "se donde vives", "te voy a golpear");
+            "te mato", "te vas a arrepentir", "sabemos donde vives", "se donde vives", "te voy a golpear",
+            "te voy a joder", "te voy a violar", "te voy a quemar", "te voy a apunalar", "te voy a disparar", "te voy a hacer pedazos",
+            "te voy a reventar", "te voy a partir", "te voy a sacar la mierda", "te voy a dar una paliza", "te rompo la cara",
+            "te vamos a matar", "te vamos a pegar", "ojala te maten", "muerete", "mereces morir");
 
     // "perro" y "perra" solo son insulto dirigido a alguien; en una pregunta normal ("mi perro") no se bloquean: se cuentan solo
     // si van acompañados de un "eres", "sos", "tu" o "ese/esa" delante.
@@ -72,6 +119,12 @@ public final class ModeracionTexto {
     private static final Pattern LETRA_REPETIDA = Pattern.compile("(\\p{L})\\1{9,}");
 
     private ModeracionTexto() {
+    }
+
+    private static Set<String> unir(Set<String> a, List<String> b) {
+        java.util.HashSet<String> todas = new java.util.HashSet<>(a);
+        todas.addAll(b);
+        return Set.copyOf(todas);
     }
 
     // Revisa un texto. null o vacío se considera bien (otras reglas se encargan de los campos obligatorios).
