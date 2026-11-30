@@ -126,6 +126,10 @@ public class SesionCicloService {
             throw new SesionException(HttpStatus.CONFLICT, "El mentor ya tiene una sesión reservada en ese horario.");
         }
 
+        if (sesionRepository.contarSuperpuestasDelEstudiante(sesion.getEstudiante().getId(), fecha, horaInicio, horaFin, sesion.getId()) > 0) {
+            throw new SesionException(HttpStatus.CONFLICT, "Ya tienes otra sesión reservada en ese horario. Elige otra hora.");
+        }
+
         sesion.setDisponibilidad(disponibilidad);
         sesion.setFecha(fecha);
         sesion.setHoraInicio(horaInicio);

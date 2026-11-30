@@ -24,7 +24,9 @@ const SUGERENCIAS = ['Voy mal en Base de Datos', 'Tengo libres los lunes por la 
 const recortar = (t) => String(t).slice(0, 5);
 const nuevoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-// Las conversaciones se guardan en este navegador, una lista por usuario.
+// Las conversaciones se guardan en este navegador (para abrir rápido) y también en el servidor, para que sean las mismas en la app móvil.
+const claveSync = (id) => `techlink_chats_sync_${id}`;
+const firmaChat = (c) => `${c.actualizado}|${c.titulo}|${c.fijado ? 1 : 0}|${c.mensajes.length}`;
 const clave = (id) => `techlink_chats_${id}`;
 function cargarChats(idUsuario) {
   try {
@@ -232,6 +234,59 @@ export default function AsistenteChat({ contexto = '', rol = 'ESTUDIANTE' } = {}
 
   useEffect(() => { activaRef.current = activaId; }, [activaId]);
   useEffect(() => { guardarChats(idUsuario, chats); }, [chats, idUsuario]);
+
+  // ---------- sincronización con el servidor (mismas conversaciones en la web y en la app móvil) ----------
+  const [sincronizado, setSincronizado] = useState(false);
+  const firmasEnviadas = useRef(new Map()); // id -> lo último que ya está en el servidor
+  useEffect(() => {
+    let activo = true;
+    const inicio = Date.now();
+    (async () => {
+      try {
+        const respuesta = await authFetch('/api/agente/chats');
+        if (!respuesta.ok || !activo) return;
+        const remotos = await respuesta.json();
+        if (!Array.isArray(remotos)) return;
+        const primeraVez = localStorage.getItem(claveSync(idUsuario)) !== '1';
+        remotos.forEach((c) => firmasEnviadas.current.set(c.id, firmaChat(c)));
+        setChats((locales) => {
+          const mapa = new Map(remotos.map((c) => [c.id, c]));
+          locales.forEach((c) => {
+            const r = mapa.get(c.id);
+            // La primera vez se conserva todo lo que ya había en este navegador (y se sube); después manda el servidor,
+            // salvo lo creado en esta sesión que todavía no se envió.
+            if (!r ? (primeraVez || c.actualizado >= inicio) : (primeraVez && c.actualizado > r.actualizado)) mapa.set(c.id, c);
+          });
+          return [...mapa.values()].sort((a, b) => b.actualizado - a.actualizado).slice(0, MAX_CHATS);
+        });
+        try { localStorage.setItem(claveSync(idUsuario), '1'); } catch { /* sin almacenamiento */ }
+        if (activo) setSincronizado(true);
+      } catch { /* sin conexión: se usan las del navegador y se sincroniza la próxima vez */ }
+    })();
+    return () => { activo = false; };
+  }, [authFetch, idUsuario]);
+
+  // Cada cambio (mensaje nuevo, renombrar, fijar, borrar) se envía al servidor.
+  useEffect(() => {
+    if (!sincronizado) return undefined;
+    const t = setTimeout(() => {
+      const ids = new Set(chats.map((c) => c.id));
+      chats.forEach((c) => {
+        const firma = firmaChat(c);
+        if (firmasEnviadas.current.get(c.id) === firma) return;
+        firmasEnviadas.current.set(c.id, firma);
+        authFetch(`/api/agente/chats/${encodeURIComponent(c.id)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c)
+        }).then((r) => { if (!r.ok) firmasEnviadas.current.delete(c.id); }).catch(() => { firmasEnviadas.current.delete(c.id); });
+      });
+      [...firmasEnviadas.current.keys()].forEach((id) => {
+        if (ids.has(id)) return;
+        firmasEnviadas.current.delete(id);
+        authFetch(`/api/agente/chats/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+      });
+    }, 700);
+    return () => clearTimeout(t);
+  }, [chats, sincronizado, authFetch]);
 
   const activa = chats.find((c) => c.id === activaId) ?? null;
   const mensajes = activa?.mensajes ?? [];
@@ -843,7 +898,7 @@ export default function AsistenteChat({ contexto = '', rol = 'ESTUDIANTE' } = {}
                 <div className="ac-confirmar-caja">
                   <h3 id="ac-conf-tit">¿Borrar esta conversación?</h3>
                   <p id="ac-conf-txt">
-                    “{chats.find((c) => c.id === porBorrar)?.titulo}” se eliminará de este navegador y no se puede recuperar.
+                    “{chats.find((c) => c.id === porBorrar)?.titulo}” se eliminará de tus conversaciones y no se puede recuperar.
                   </p>
                   <div className="ac-confirmar-botones">
                     <button type="button" className="ac-conf-cancelar" onClick={() => setPorBorrar(null)} autoFocus>Cancelar</button>

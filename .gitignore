@@ -1,3 +1,6 @@
 
 # Respaldos de la base de datos (contienen datos de personas)
 respaldos/
+
+# Clave privada de Firebase (envia las notificaciones push): nunca se sube
+backend-spring/secretos/

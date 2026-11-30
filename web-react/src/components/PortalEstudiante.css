@@ -1015,3 +1015,7 @@
 .ag-mas { margin-top: 0; }
 .ag-dias-lista > li { display: flex; }
 .ag-dia-card { height: 100%; }
+
+/* Hora de inicio escrita a mano (cualquier minuto) */
+.ag-hora-libre { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.75rem; max-width: 14rem; }
+.ag-hora-libre input { font: inherit; padding: 0.55rem 0.9rem; border: 1px solid var(--borde, #d8d8dc); border-radius: 999px; background: #fff; color: inherit; }

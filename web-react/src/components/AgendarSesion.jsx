@@ -77,7 +77,7 @@ function proximosDias(disponibilidades) {
     const iso = aIso(d.getFullYear(), d.getMonth(), d.getDate());
     const franjas = disponibilidades.filter((x) => x.diaSemana === obtenerDiaSemana(iso));
     if (franjas.length === 0) continue;
-    if (i === 0 && franjas.every((f) => aMinutos(f.horaFin) <= minutos)) continue;
+    if (i === 0 && franjas.every((f) => aMinutos(f.horaFin) - 30 <= minutos)) continue;
     lista.push({
       iso,
       etiqueta: i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : '',
@@ -171,7 +171,7 @@ export default function AgendarSesion({ mentor, onVolver, reprogramar = null, on
     };
   }, [authFetch, mentor.idMentor]);
 
-  // Cursos para elegir: los que el estudiante y el mentor tienen en común (si se conocen) o todo el catálogo.
+  // Cursos para elegir: los que el estudiante buscó (si filtró por curso) o, si no, los que dicta el mentor.
   useEffect(() => {
     if (reprogramando) return undefined;
     let activo = true;
@@ -180,7 +180,14 @@ export default function AgendarSesion({ mentor, onVolver, reprogramar = null, on
         const respuesta = await authFetch('/api/cursos');
         if (!respuesta.ok) return;
         const catalogo = await respuesta.json();
-        const comunes = mentor.cursosEnComun;
+        let comunes = mentor.cursosEnComun;
+        if (!comunes?.length) {
+          // Sin filtro de curso: se ofrecen los cursos del mentor, no todo el catálogo.
+          try {
+            const perfil = await authFetch(`/api/mentores/${mentor.idMentor}/perfil-publico`);
+            if (perfil.ok) comunes = (await perfil.json()).cursos;
+          } catch { /* si no se pueden leer, se muestra el catálogo */ }
+        }
         const lista = comunes?.length ? catalogo.filter((c) => comunes.includes(c.nombre)) : catalogo;
         if (activo) {
           setCursos(lista);
@@ -189,13 +196,36 @@ export default function AgendarSesion({ mentor, onVolver, reprogramar = null, on
       } catch { /* el curso es opcional: sin lista se agenda igual */ }
     })();
     return () => { activo = false; };
-  }, [authFetch, mentor.cursosEnComun, reprogramando]);
+  }, [authFetch, mentor.cursosEnComun, mentor.idMentor, reprogramando]);
+
+  // La hora actual se renueva cada 20 segundos: una hora que ya pasó deja de ofrecerse sin recargar la página.
+  const [ahora, setAhora] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(new Date()), 20000);
+    return () => clearInterval(t);
+  }, []);
+  const esHoy = fecha === obtenerFechaLocal();
+  const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
 
   const ventanas = ventanasDelDia(disponibilidades, fecha);
   const [ventanaId, setVentanaId] = useState('');
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
   const ventana = ventanas.find((v) => String(v.idDisponibilidad) === String(ventanaId)) || ventanas[0] || null;
+  // Primera hora que se puede elegir: el inicio de la franja o, si es hoy, el minuto siguiente al actual.
+  const minInicio = ventana ? Math.max(ventana.inicio, esHoy ? minutosAhora + 1 : 0) : 0;
+  const maxInicio = ventana ? ventana.fin - 30 : 0;
+  const [horaLibre, setHoraLibre] = useState('');
+  const [avisoHora, setAvisoHora] = useState('');
+  // Si la hora elegida ya pasó mientras la pantalla estaba abierta, se quita.
+  useEffect(() => {
+    if (desde !== '' && esHoy && desde < minutosAhora + 1) {
+      setDesde('');
+      setHasta('');
+      setHoraLibre('');
+      setBloqueSeleccionado(null);
+    }
+  }, [esHoy, minutosAhora, desde]);
 
   // Se arma la reserva cuando ya se eligió «desde» y «hasta» dentro de la franja.
   function elegirRango(v, d, h) {
@@ -278,7 +308,27 @@ export default function AgendarSesion({ mentor, onVolver, reprogramar = null, on
     setHasta(desde + dur);
     elegirRango(ventana, desde, desde + dur);
   }
+  // Hora de inicio escrita a mano: cualquier minuto (12:20, 2:15...) dentro de la franja y después de ahora.
+  function elegirHoraLibre(valor) {
+    setHoraLibre(valor);
+    setAvisoHora('');
+    if (!valor) return;
+    const t = aMinutos(valor);
+    if (t < minInicio || t > maxInicio) {
+      setAvisoHora(minInicio > maxInicio
+        ? 'Ya no queda tiempo disponible hoy en esta franja.'
+        : `Elige una hora entre ${hora12(deMinutos(minInicio))} y ${hora12(deMinutos(maxInicio))}.`);
+      setDesde('');
+      setHasta('');
+      setBloqueSeleccionado(null);
+      return;
+    }
+    elegirInicio(t);
+  }
+
   function elegirFecha(iso) {
+    setHoraLibre('');
+    setAvisoHora('');
     setFecha(iso);
     setVentanaId('');
     setDesde('');
@@ -404,13 +454,22 @@ export default function AgendarSesion({ mentor, onVolver, reprogramar = null, on
 
                     <p className="ag-sub">¿A qué hora empiezas?</p>
                     <div className="ag-chips" role="radiogroup" aria-label="Hora de inicio">
-                      {puntos(ventana.inicio, ventana.fin - 30).map((t, i) => (
+                      {puntos(ventana.inicio, ventana.fin - 30).filter((t) => t >= minInicio).map((t, i) => (
                         <button key={t} type="button" role="radio" aria-checked={desde === t}
-                          className={`ag-chip${desde === t ? ' elegido' : ''}`} style={{ '--i': i }} onClick={() => elegirInicio(t)}>
+                          className={`ag-chip${desde === t ? ' elegido' : ''}`} style={{ '--i': i }} onClick={() => { setHoraLibre(''); setAvisoHora(''); elegirInicio(t); }}>
                           {hora12(deMinutos(t))}
                         </button>
                       ))}
                     </div>
+                    {minInicio > maxInicio && <p className="bm-ayuda">Ya no queda tiempo disponible hoy en esta franja. Elige otro día.</p>}
+                    {minInicio <= maxInicio && (
+                      <label className="ag-hora-libre">
+                        <span className="ag-sub">O escribe otra hora</span>
+                        <input type="time" step="60" value={horaLibre} min={deMinutos(minInicio).slice(0, 5)} max={deMinutos(maxInicio).slice(0, 5)}
+                          onChange={(e) => elegirHoraLibre(e.target.value)} aria-label="Otra hora de inicio" />
+                      </label>
+                    )}
+                    {avisoHora && <p className="login-error" role="alert">{avisoHora}</p>}
 
                     {desde !== '' && (
                       <div className="ag-duracion">
