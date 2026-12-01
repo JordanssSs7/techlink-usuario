@@ -47,7 +47,7 @@
 .es-boton.primario:hover:not(:disabled) { background: #1d4170; }
 .es-boton:disabled { opacity: 0.6; cursor: wait; }
 
-.es-velo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 26, 48, 0.6); }
+.es-velo { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 26, 48, 0.6); }
 .es-modal { display: flex; flex-direction: column; gap: 0.75rem; width: min(900px, 100%); height: min(90vh, 900px); padding: 1rem; background: #fff; border-radius: 14px; }
 .es-modal-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .es-pdf { flex: 1; width: 100%; border: 1px solid #e3e7ed; border-radius: 8px; background: #f4f4f5; }
