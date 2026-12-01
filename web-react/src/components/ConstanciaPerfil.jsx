@@ -57,7 +57,8 @@ export default function ConstanciaPerfil({ idMentor, propia = false }) {
   }, [vista, cerrar]);
 
   async function pedirPdf(descargar) {
-    const response = await authFetch(`${rutaPdf}${descargar ? '?descargar=true' : ''}`);
+    // Solo el dueño de la constancia puede pedirla como descarga; los demás únicamente la ven.
+    const response = await authFetch(`${rutaPdf}${descargar && propia ? '?descargar=true' : ''}`);
     if (!response.ok) {
       const data = await response.json().catch(() => null);
       throw new Error(data?.error || 'No se pudo cargar la constancia.');
@@ -126,7 +127,7 @@ export default function ConstanciaPerfil({ idMentor, propia = false }) {
       </div>
 
       {vista && createPortal(
-        <div className="cp-velo" role="dialog" aria-modal="true" aria-label="Constancia de mentoría" onMouseDown={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
+        <div className="cp-velo" role="dialog" aria-modal="true" aria-label="Constancia de mentoría" onContextMenu={propia ? undefined : (e) => e.preventDefault()} onMouseDown={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
           <div className="cp-modal">
             <div className="cp-modal-cab">
               <strong>Constancia de mentoría</strong>
@@ -135,7 +136,8 @@ export default function ConstanciaPerfil({ idMentor, propia = false }) {
                 <button type="button" className="cp-boton" onClick={cerrar}>Cerrar</button>
               </div>
             </div>
-            <iframe className="cp-pdf" src={vista} title="Constancia de mentoría en PDF" />
+            {/* Para los demás usuarios se oculta la barra del visor (la que trae los botones de descargar e imprimir). */}
+            <iframe className="cp-pdf" src={propia ? vista : `${vista}#toolbar=0&navpanes=0`} title="Constancia de mentoría en PDF" />
           </div>
         </div>,
         document.body

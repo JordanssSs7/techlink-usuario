@@ -61,12 +61,13 @@ public class MentorPublicoController {
         return ResponseEntity.ok(constanciaService.publica(id));
     }
 
-    // HU-27: el certificado completo en PDF, para verlo desde el perfil del mentor. 404 si todavía no está emitido.
+    // HU-27: el certificado completo en PDF, solo para VERLO desde el perfil del mentor: siempre se abre en pantalla (inline),
+    // nunca se ofrece como descarga. Descargarlo es exclusivo del mentor (GET /api/mentor/constancia/pdf?descargar=true).
+    // 404 si todavía no está emitido.
     @GetMapping("/{id}/constancia/pdf")
-    public ResponseEntity<byte[]> constanciaPdf(@PathVariable Integer id, @RequestParam(defaultValue = "false") boolean descargar) {
+    public ResponseEntity<byte[]> constanciaPdf(@PathVariable Integer id) {
         byte[] pdf = constanciaService.pdfPublico(id);
-        ContentDisposition disposicion = (descargar ? ContentDisposition.attachment() : ContentDisposition.inline())
-                .filename("certificado-mentoria-techlink.pdf").build();
+        ContentDisposition disposicion = ContentDisposition.inline().filename("certificado-mentoria-techlink.pdf").build();
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposicion.toString())
