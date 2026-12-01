@@ -1,9 +1,14 @@
 package com.techlink.controller;
 
 import com.techlink.dto.BusquedaMentoresResponse;
+import com.techlink.dto.MentorEstadisticasDtos.ConstanciaPublica;
 import com.techlink.dto.MentorPerfilPublico;
 import com.techlink.dto.MentorRankingItem;
+import com.techlink.service.ConstanciaService;
 import com.techlink.service.MentorPublicoService;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,9 +24,11 @@ import java.util.List;
 public class MentorPublicoController {
 
     private final MentorPublicoService mentorPublicoService;
+    private final ConstanciaService constanciaService;
 
-    public MentorPublicoController(MentorPublicoService mentorPublicoService) {
+    public MentorPublicoController(MentorPublicoService mentorPublicoService, ConstanciaService constanciaService) {
         this.mentorPublicoService = mentorPublicoService;
+        this.constanciaService = constanciaService;
     }
 
     // Ranking de mentores por promedio de estrellas y horas dictadas, con sus insignias.
@@ -46,5 +53,23 @@ public class MentorPublicoController {
     @GetMapping("/{id}/perfil-publico")
     public ResponseEntity<MentorPerfilPublico> perfil(@PathVariable Integer id) {
         return ResponseEntity.ok(mentorPublicoService.perfil(id));
+    }
+
+    // HU-27: si el mentor ya tiene su constancia emitida (y sus datos básicos), para mostrarla en su perfil.
+    @GetMapping("/{id}/constancia")
+    public ResponseEntity<ConstanciaPublica> constancia(@PathVariable Integer id) {
+        return ResponseEntity.ok(constanciaService.publica(id));
+    }
+
+    // HU-27: el certificado completo en PDF, para verlo desde el perfil del mentor. 404 si todavía no está emitido.
+    @GetMapping("/{id}/constancia/pdf")
+    public ResponseEntity<byte[]> constanciaPdf(@PathVariable Integer id, @RequestParam(defaultValue = "false") boolean descargar) {
+        byte[] pdf = constanciaService.pdfPublico(id);
+        ContentDisposition disposicion = (descargar ? ContentDisposition.attachment() : ContentDisposition.inline())
+                .filename("certificado-mentoria-techlink.pdf").build();
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposicion.toString())
+                .body(pdf);
     }
 }

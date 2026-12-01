@@ -5,6 +5,7 @@ import Avatar from './Avatar';
 import AgendarSesion from './AgendarSesion';
 import Cargando from './Cargando';
 import ReportarModal from './ReportarModal';
+import ConstanciaPerfil from './ConstanciaPerfil';
 import { usePortadaUrl } from './fotoPerfil';
 import useCambiosEnVivo from '../eventos/useCambiosEnVivo';
 
@@ -123,6 +124,8 @@ export function PerfilPublico({ idMentor, onVolver, onAgendar, acciones = null, 
                   {perfil.biografia && <p>{perfil.biografia}</p>}
                 </section>
               )}
+
+              <ConstanciaPerfil idMentor={perfil.idMentor} />
 
               <section className="pf-tarjeta">
                 <h3>Últimos comentarios</h3>

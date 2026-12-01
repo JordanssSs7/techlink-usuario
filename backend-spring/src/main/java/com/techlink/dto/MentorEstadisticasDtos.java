@@ -41,6 +41,10 @@ public final class MentorEstadisticasDtos {
     public record Verificacion(boolean valida, String mentor, String curso, double horas, String fechaEmision) {
     }
 
+    // Lo que ven los demás usuarios en el perfil de un mentor: si ya tiene constancia emitida y sus datos básicos.
+    public record ConstanciaPublica(boolean emitida, double horas, String fechaEmision, String cursoPrincipal) {
+    }
+
     public record CursoAtendido(String curso, int sesiones, double horas) {
     }
 }

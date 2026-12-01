@@ -1,0 +1,28 @@
+/* Constancia de mentoría en el perfil (HU-27): tarjeta pequeña y vista completa centrada. Blanco, negro y azul marino. */
+.cp-tarjeta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.1rem; padding: 1.2rem 1.4rem; background: #fff; border: 1px solid #e4e4e0; border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+.cp-sello { flex: none; display: grid; place-items: center; width: 56px; height: 56px; color: #fff; background: #000033; border-radius: 50%; box-shadow: 0 0 0 6px #eef0f8; }
+.cp-texto { flex: 1 1 220px; min-width: 0; }
+.cp-texto h3 { margin: 0 0 0.15rem !important; font-size: 17px; letter-spacing: -0.02em; color: #1D1D1B; }
+.cp-sub { margin: 0 !important; font-size: 14px; color: #5b5d66; }
+.cp-datos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.cp-datos li { padding: 0.25rem 0.7rem; font-size: 12.5px; color: #000033; background: #eef0f8; border-radius: 999px; }
+.cp-error { margin: 0.5rem 0 0 !important; font-size: 13px; color: #a61b1b; }
+.cp-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.cp-boton { padding: 0.6rem 1.15rem; font: inherit; font-size: 14px; font-weight: 700; color: #1D1D1B; white-space: nowrap; background: #fff; border: 1px solid #c4c9dd; border-radius: 999px; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.cp-boton:hover:not(:disabled) { background: #eceef6; border-color: #1D1D1B; transform: translateY(-1px); }
+.cp-boton.primario { color: #fff; background: #1D1D1B; border-color: #1D1D1B; }
+.cp-boton.primario:hover:not(:disabled) { background: #000033; border-color: #000033; }
+.cp-boton:disabled { opacity: 0.6; cursor: wait; }
+
+/* Vista completa: va en el <body>, así queda centrada sin importar la tarjeta que la abre. */
+.cp-velo { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 1.25rem; background: rgba(0, 0, 51, 0.55); backdrop-filter: blur(4px); animation: cp-fondo 0.2s ease; }
+.cp-modal { display: flex; flex-direction: column; gap: 0.75rem; width: min(900px, 100%); height: min(90vh, 900px); padding: 1rem; background: #fff; border-radius: 22px; box-shadow: 0 30px 60px -24px rgba(0, 0, 51, 0.6); animation: cp-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.cp-modal-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 0.25rem; color: #1D1D1B; }
+.cp-modal-acciones { display: flex; gap: 0.5rem; }
+.cp-pdf { flex: 1; width: 100%; background: #f4f4f5; border: 1px solid #e4e4e0; border-radius: 12px; }
+@keyframes cp-fondo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cp-entra { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 560px) { .cp-acciones, .cp-acciones .cp-boton { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cp-velo, .cp-modal { animation: none; } .cp-boton { transition: none; } }

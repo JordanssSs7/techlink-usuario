@@ -1,6 +1,7 @@
 package com.techlink.service;
 
 import com.techlink.dto.MentorEstadisticasDtos.Constancia;
+import com.techlink.dto.MentorEstadisticasDtos.ConstanciaPublica;
 import com.techlink.dto.MentorEstadisticasDtos.CursoAtendido;
 import com.techlink.dto.MentorEstadisticasDtos.Verificacion;
 import com.techlink.exception.ReglaNegocioException;
@@ -140,6 +141,34 @@ public class ConstanciaService {
         Constancia datos = datos(mentor.getUsuario().getId());
         return new Verificacion(true, datos.mentor(), datos.cursoPrincipal(), fila.getHorasAlCumplir().doubleValue(),
                 fila.getFechaEmision() == null ? null : fila.getFechaEmision().toLocalDate().toString());
+    }
+
+    // Lo que ven los demás en el perfil de un mentor: si ya tiene una constancia emitida y sus datos básicos. Sin constancia
+    // emitida (o si el mentor no existe) solo devuelve emitida = false.
+    @Transactional
+    public ConstanciaPublica publica(Integer idMentor) {
+        ConstanciaMentor fila = constanciaRepository.findByIdMentor(idMentor).orElse(null);
+        Mentor mentor = mentorRepository.findById(idMentor).orElse(null);
+        if (fila == null || mentor == null || fila.getEstado() != ConstanciaMentor.Estado.EMITIDA) {
+            return new ConstanciaPublica(false, 0, null, null);
+        }
+        Constancia datos = datos(mentor.getUsuario().getId());
+        return new ConstanciaPublica(true, fila.getHorasAlCumplir().doubleValue(),
+                fila.getFechaEmision() == null ? null : fila.getFechaEmision().toLocalDate().toString(), datos.cursoPrincipal());
+    }
+
+    // El PDF de la constancia de un mentor, para que otros usuarios la vean desde su perfil. 404 si no existe o si todavía no
+    // fue emitida por un administrador.
+    @Transactional
+    public byte[] pdfPublico(Integer idMentor) {
+        Mentor mentor = mentorRepository.findById(idMentor)
+                .orElseThrow(() -> new ReglaNegocioException(HttpStatus.NOT_FOUND, "Ese mentor no existe."));
+        ConstanciaMentor fila = constanciaRepository.findByIdMentor(idMentor).orElse(null);
+        if (fila == null || fila.getEstado() != ConstanciaMentor.Estado.EMITIDA) {
+            throw new ReglaNegocioException(HttpStatus.NOT_FOUND, "Este mentor todavía no tiene una constancia emitida.");
+        }
+        Constancia constancia = datos(mentor.getUsuario().getId());
+        return ConstanciaPdf.generar(constancia, urlDeVerificacion(constancia.codigoVerificacion() == null ? "" : constancia.codigoVerificacion()));
     }
 
     // 10 caracteres hexadecimales en mayúsculas (40 bits al azar): no se pueden adivinar ni confundir.

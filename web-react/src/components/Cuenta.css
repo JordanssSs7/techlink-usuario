@@ -30,6 +30,8 @@
 .cu [aria-invalid='true'] { border-color: #000; box-shadow: inset 3px 0 0 #000; }
 .cu-contador { font-size: 12px; text-align: right; color: var(--cu-gris); }
 .cu-fila { display: flex; gap: 0.5rem; }
+.cu-fila > input { flex: 1; min-width: 0; }
+.cu-fila > .cu-boton { flex: none; align-self: stretch; white-space: nowrap; }
 
 .cu-aviso { padding: 0.75rem 1rem; font-size: 14px; font-weight: 600; color: var(--cu-marino); background: var(--cu-suave); border-left: 4px solid var(--cu-marino); border-radius: 8px; }
 .cu-error { padding: 0.7rem 1rem; font-size: 14px; color: #000; background: var(--cu-perla); border-left: 4px solid #000; border-radius: 8px; }

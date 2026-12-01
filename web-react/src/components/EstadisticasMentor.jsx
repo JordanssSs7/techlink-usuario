@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './Estadisticas.css';
 import './EstadisticasNuevo.css';
 import { useAuth } from '../auth/authContext';
@@ -210,7 +211,7 @@ function Constancia() {
         </div>
       )}
 
-      {vista && (
+      {vista && createPortal(
         <div className="es-velo" role="dialog" aria-modal="true" aria-label="Vista previa de la constancia" onClick={cerrar}>
           <div className="es-modal" onClick={(e) => e.stopPropagation()}>
             <div className="es-modal-cab">
@@ -222,7 +223,8 @@ function Constancia() {
             </div>
             <iframe className="es-pdf" src={vista} title="Vista previa de la constancia en PDF" />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

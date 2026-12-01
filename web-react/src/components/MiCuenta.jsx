@@ -5,6 +5,7 @@ import Avatar from './Avatar';
 import { avisarPerfilActualizado, usePortadaUrl } from './fotoPerfil';
 import Cargando from './Cargando';
 import SeguidoresModal from './SeguidoresModal';
+import ConstanciaPerfil from './ConstanciaPerfil';
 
 const MAX_DESCRIPCION = 300;
 const MAX_INTERESES = 8;
@@ -332,6 +333,8 @@ export default function MiCuenta() {
           </div>
         </div>
       </section>
+
+      {perfil.rol === 'MENTOR' && <ConstanciaPerfil propia />}
 
       <section className="cu-tarjeta">
         <label htmlFor="cu-desc">Descripción <span className="cu-opcional">(opcional)</span></label>
